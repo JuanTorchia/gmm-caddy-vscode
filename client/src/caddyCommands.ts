@@ -1,3 +1,4 @@
+import * as os from 'os';
 import * as path from 'path';
 import { commands, Diagnostic, DiagnosticSeverity, ExtensionContext, languages, TextEditor, window, workspace } from 'vscode';
 import { adaptArgs, parseAdaptOutput, parseHash, runCaddy } from './caddyCli';
@@ -43,9 +44,10 @@ export function registerCaddyCommands(context: ExtensionContext): void {
       await window.showTextDocument(doc, { preview: true, viewColumn: -2 });
     }),
     commands.registerCommand('caddy.hashPassword', async () => {
+      if (!trusted()) return;
       const password = await window.showInputBox({ prompt: 'Password to hash with caddy hash-password (bcrypt)', password: true, ignoreFocusOut: true });
       if (!password) return;
-      const result = await runCaddy(executable(), ['hash-password'], process.cwd(), `${password}\n${password}\n`);
+      const result = await runCaddy(executable(), ['hash-password'], os.tmpdir(), `${password}\n${password}\n`);
       const hash = result.ok ? parseHash(result.stdout) : undefined;
       if (!hash) {
         void window.showErrorMessage(`caddy hash-password failed: ${result.stderr.trim() || 'no hash printed'}`);
@@ -58,11 +60,19 @@ export function registerCaddyCommands(context: ExtensionContext): void {
   );
 }
 
+/** Only the user's own setting: a workspace must never choose the binary that runs. */
 function executable(): string {
-  return workspace.getConfiguration('caddy').get<string>('executable') || 'caddy';
+  return workspace.getConfiguration('caddy').inspect<string>('executable')?.globalValue || 'caddy';
+}
+
+function trusted(): boolean {
+  if (workspace.isTrusted) return true;
+  void window.showWarningMessage('Caddy commands run the caddy binary, so they are disabled in untrusted workspaces.');
+  return false;
 }
 
 async function savedCaddyfile(): Promise<TextEditor | undefined> {
+  if (!trusted()) return undefined;
   const editor = window.activeTextEditor;
   if (!editor || editor.document.languageId !== 'caddyfile' || editor.document.uri.scheme !== 'file') {
     void window.showWarningMessage('Open a saved Caddyfile first.');

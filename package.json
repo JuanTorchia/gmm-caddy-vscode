@@ -60,6 +60,15 @@
     "onLanguage:conf",
     "workspaceContains:**/Caddyfile"
   ],
+  "capabilities": {
+    "untrustedWorkspaces": {
+      "supported": "limited",
+      "description": "In untrusted workspaces the commands that run the caddy binary are disabled.",
+      "restrictedConfigurations": [
+        "caddy.executable"
+      ]
+    }
+  },
   "contributes": {
     "languages": [
       {
@@ -217,8 +226,8 @@
         "caddy.executable": {
           "type": "string",
           "default": "caddy",
-          "scope": "machine-overridable",
-          "markdownDescription": "The `caddy` binary used by **Caddy: Check with caddy adapt**, **Caddy: Show Adapted JSON** and **Caddy: Hash Password**. Editing, linting and formatting never need it."
+          "scope": "machine",
+          "markdownDescription": "The `caddy` binary used by **Caddy: Check with caddy adapt**, **Caddy: Show Adapted JSON** and **Caddy: Hash Password for basic_auth**. Only read from user settings, never from a workspace. Editing, linting and formatting never need it."
         },
         "caddy.trace.server": {
           "type": "string",

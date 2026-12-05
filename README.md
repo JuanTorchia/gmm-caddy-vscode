@@ -103,7 +103,7 @@ Only files inside your workspace are read (production paths such as `/etc/caddy/
 
 ### Optional: run Caddy
 
-If `caddy` is installed (or set `caddy.executable`), three commands use it:
+If `caddy` is installed (or set `caddy.executable` in your user settings), three commands use it in trusted workspaces:
 
 - **Caddy: Check with caddy adapt** runs `caddy adapt --validate` on the saved file and shows its errors and warnings as problems.
 - **Caddy: Show Adapted JSON** opens the JSON config the Caddyfile adapts to.

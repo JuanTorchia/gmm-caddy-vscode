@@ -32,7 +32,7 @@ This extension treats Caddyfiles as untrusted input. Contributions must not add:
 - `eval()` or `new Function()`.
 - Raw HTML rendering of config content.
 - Telemetry without explicit opt-in.
-- Shell execution. The optional Caddy commands run the configured `caddy` binary with `execFile` and fixed arguments, and pass passwords through stdin.
+- Shell execution. The optional Caddy commands run the `caddy` binary from user settings only (never a workspace setting, and not at all in untrusted workspaces) with `execFile` and fixed arguments, and pass passwords through stdin.
 - File-system reads beyond Caddyfiles in the workspace and the files they import or reference (certificates and keys inside the workspace; outside it only with `caddy.certificates.allowOutsideWorkspace`).
 
 Dependency changes should be minimal and must pass `npm audit --audit-level=high`.
