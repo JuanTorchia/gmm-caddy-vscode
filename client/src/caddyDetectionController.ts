@@ -3,7 +3,7 @@ import { importPatterns, isDetectionCandidate, matchesImport } from './caddyDete
 
 const CADDY_LANGUAGE_ID = 'caddyfile';
 const CADDYFILE_GLOB = '**/{Caddyfile,Caddyfile.*,*.caddyfile,*.Caddyfile}';
-const MAX_CADDYFILES = 200;
+const MAX_CADDYFILES = 2000;
 
 /** VS Code calls the controller needs, injectable for unit tests. */
 export interface DetectionApi {
