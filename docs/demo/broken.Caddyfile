@@ -1,0 +1,15 @@
+shop.example.test {
+	email ops@example.test
+	handle /api/* {
+		tls internal
+		reverse_proxy @backend app:8080
+	}
+	file_server {
+		browze
+	}
+	respond "{http.request.hots}" 200
+}
+
+{
+	admin 0.0.0.0:2019
+}

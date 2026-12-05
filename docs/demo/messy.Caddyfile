@@ -1,0 +1,11 @@
+shop.example.test   {
+  encode    zstd gzip
+    @static   {
+   path *.css *.js *.png
+        }
+  header @static   Cache-Control "max-age=31536000"   # one year
+handle_path /api/*   {
+          reverse_proxy   app:8080
+  }
+      file_server
+}

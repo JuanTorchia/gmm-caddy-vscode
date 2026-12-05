@@ -1,0 +1,7 @@
+(security) {
+	header {
+		Strict-Transport-Security "max-age=63072000"
+		X-Content-Type-Options nosniff
+		-Server
+	}
+}
