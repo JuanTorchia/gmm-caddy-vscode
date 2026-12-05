@@ -9,6 +9,8 @@ Works in VS Code and every Open VSX editor (VSCodium, Cursor, Windsurf, Gitpod, 
 
 Built and maintained by [Juan Torchia](https://github.com/JuanTorchia) as part of [GMM Software Solutions](https://gmmhub.net/?utm_source=extension-readme&utm_medium=listing&utm_campaign=listing-links-202612&utm_content=caddy-vscode-product).
 
+![Tour: diagnostics, hover docs, completion, formatting, import navigation and certificates](docs/images/demo.gif)
+
 ---
 
 ## Why another Caddyfile extension
@@ -20,6 +22,8 @@ It was checked against **400+ Caddyfiles that `caddy adapt` accepts** — Caddy'
 ## Features
 
 ### Validation that mirrors `caddy adapt`
+
+![Diagnostics](docs/images/diagnostics.png)
 
 | Check | Severity | Example |
 | --- | --- | --- |
@@ -75,6 +79,8 @@ See [docs/security-lint.md](docs/security-lint.md) for what each rule checks and
 
 ### Certificate insights
 
+![Certificate hover](docs/images/certificate-hover.png)
+
 Hover the files of `tls <cert_file> <key_file>` (or `ca_root`) to see the subject, SANs, issuer, validity with the days left, key type and chain, with an **Open in CertView** link; hover the key to see its type and whether it matches the certificate — never its content.
 
 | Check | Severity |
@@ -87,17 +93,31 @@ Hover the files of `tls <cert_file> <key_file>` (or `ca_root`) to see the subjec
 
 Only files inside your workspace are read (production paths such as `/etc/caddy/certs/site.pem` are mapped into it). To read files elsewhere on this machine, turn on `caddy.certificates.allowOutsideWorkspace`. With the free [CertView](https://marketplace.visualstudio.com/items?itemName=gmm.certview) extension installed, an **Open in CertView** CodeLens with the days until expiry appears above the certificate.
 
+![Open in CertView](docs/images/certview-lens.png)
+
+![CertView](docs/images/certview.png)
+
 ### Hover docs, completion and placeholders
+
+![Hover documentation](docs/images/hover.png)
+
+![Placeholder hover](docs/images/placeholder.png)
+
+![Placeholder completion](docs/images/completion.png)
 
 - **Hover** any directive, global option, subdirective or matcher for its syntax, description and a link to caddyserver.com; hover a `{placeholder}` for what it holds (shorthands show the placeholder they stand for); hover `@name` to see the matcher's definition.
 - **Completion** knows where you are: global options in the global block, directives in sites (only HTTP handlers inside `handle`/`route`, `copy_response` inside `handle_response`), subdirectives in directive blocks (including nested ones such as `tls { client_auth { … } }` and those `php_fastcgi` and `forward_auth` inherit from `reverse_proxy`), matchers in matcher sets, your `@matchers` and snippet names, and every placeholder after `{`.
 
 ### Navigation and outline
 
+![Import navigation](docs/images/import.png)
+
 - **Imports**: Ctrl/Cmd+click an imported file; go to definition on `import name` jumps to the snippet (in this file or an imported one), on `invoke name` to the named route, on `@name` to the matcher, on certificate paths to the file.
 - **Outline** of the global options, snippets, named routes and sites with their directives and matchers, and **folding** for blocks, heredocs and comment runs.
 
 ### A formatter consistent with `caddy fmt` that never deletes lines
+
+![Formatting](docs/images/formatting.png)
 
 **Format Document** indents with tabs, puts one space between tokens and before trailing comments, and trims trailing whitespace — the result `caddy fmt` gives, checked against `caddy fmt` itself on the whole corpus. Unlike `caddy fmt` it never joins, splits, adds or removes lines (blank lines and a `{` on its own line stay), and never touches heredocs, quoted text or comments. Running it twice changes nothing.
 
@@ -110,6 +130,8 @@ If `caddy` is installed (or set `caddy.executable` in your user settings), three
 - **Caddy: Hash Password for basic_auth** runs `caddy hash-password` and inserts the bcrypt hash at the cursor.
 
 ### Syntax highlighting and snippets
+
+![Syntax highlighting and outline](docs/images/highlighting.png)
 
 TextMate grammar for sites, snippets, named routes, directives, `@matchers`, placeholders, `{$ENV}` variables, strings, backticks, heredocs, numbers and comments. Snippets: `site`, `global`, `proxy`, `files`, `spa`, `php`, `@matcher`, `snippet`, `handle_path`, `redirwww`, `basic_auth`, `headers`.
 

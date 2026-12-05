@@ -33,3 +33,5 @@ google-application-credentials*.json
 !test/fixtures/**/*.pem
 test/integration/out/
 .cache/
+!docs/demo/certs/example.pem
+docs/images/frames/

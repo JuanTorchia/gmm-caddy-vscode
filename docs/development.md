@@ -55,3 +55,12 @@ The Caddy release (`CADDY_TAG`) and the caddyserver/website commit (`WEBSITE_COM
 ## Reusing the server
 
 The server only depends on `vscode-languageserver`, reads nothing but the documents it is sent and the files they reference, and is bundled into `server/out/server.js`. Start it with `node server.js --stdio` from another LSP client (the JetBrains plugin will).
+
+## Screenshots
+
+```bash
+CERTVIEW_PATH=../certificate-viewer-open-vscode npm run demo:capture   # needs xvfb-run and ImageMagick
+npm run demo:gifs
+```
+
+`demo:capture` copies `docs/demo` to `<tmp>/demo` (so no personal path appears in the images), opens it in a throwaway VS Code profile and saves frames to `docs/images/frames` (ignored by git); `demo:gifs` crops them into the README images and `docs/images/demo.gif`. `docs/demo/certs/example.pem` is a self-signed demo certificate; its key is not committed. Recreate both before a capture with `openssl req -x509 -newkey ec -pkeyopt ec_paramgen_curve:prime256v1 -nodes -keyout docs/demo/certs/example.key -out docs/demo/certs/example.pem -days 730 -subj "/CN=shop.example.test/O=GMM Demo" -addext "subjectAltName=DNS:shop.example.test,DNS:www.shop.example.test" -addext "basicConstraints=critical,CA:FALSE" -addext "keyUsage=critical,digitalSignature" -addext "extendedKeyUsage=serverAuth"`.
