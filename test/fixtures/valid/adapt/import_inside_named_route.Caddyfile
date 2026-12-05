@@ -1,0 +1,11 @@
+(common) {
+	respond "from snippet"
+}
+
+&(foo) {
+	import common
+}
+
+localhost:9080 {
+	invoke foo
+}

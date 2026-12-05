@@ -1,0 +1,11 @@
+{
+	servers {
+		timeouts {
+			read_body_idle -1s
+			write_idle -1s
+		}
+	}
+}
+
+:80 {
+}

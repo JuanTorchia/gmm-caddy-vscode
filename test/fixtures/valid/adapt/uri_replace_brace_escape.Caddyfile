@@ -1,0 +1,5 @@
+:9080
+uri replace "\}" %7D
+uri replace "\{" %7B
+
+respond "{query}"

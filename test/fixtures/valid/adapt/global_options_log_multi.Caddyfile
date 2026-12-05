@@ -1,0 +1,8 @@
+{
+	log first {
+		output file foo.log
+	}
+	log second {
+		format json
+	}
+}

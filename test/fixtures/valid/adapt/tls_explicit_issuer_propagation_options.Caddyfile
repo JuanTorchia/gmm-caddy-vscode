@@ -1,0 +1,13 @@
+localhost
+
+respond "hello from localhost"
+tls {
+	issuer acme {
+		propagation_delay 5m10s
+		propagation_timeout 10m20s
+	}
+	issuer zerossl api_key {
+		propagation_delay 5m30s
+		propagation_timeout -1
+	}
+}

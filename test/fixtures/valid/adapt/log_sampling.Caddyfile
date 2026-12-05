@@ -1,0 +1,9 @@
+:80 {
+	log {
+		sampling {
+			interval 5m
+			first 50
+			thereafter 40
+		}
+	}
+}

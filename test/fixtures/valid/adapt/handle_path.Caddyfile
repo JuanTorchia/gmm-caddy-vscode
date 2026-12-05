@@ -1,0 +1,4 @@
+:80
+handle_path /api/v1/* {
+	respond "API v1"
+}

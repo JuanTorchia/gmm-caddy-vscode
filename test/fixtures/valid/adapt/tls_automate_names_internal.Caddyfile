@@ -1,0 +1,8 @@
+{
+	tls_automate_names localhost 192.168.1.5 real.example.com
+	tls_automate_names second.example.com
+}
+
+example.org {
+	respond "hi"
+}

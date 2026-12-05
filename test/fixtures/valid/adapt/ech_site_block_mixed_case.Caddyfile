@@ -1,0 +1,7 @@
+{
+	ech Example.COM
+}
+
+example.com {
+	tls internal
+}

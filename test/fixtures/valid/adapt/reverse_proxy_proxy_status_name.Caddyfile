@@ -1,0 +1,5 @@
+https://example.com {
+	reverse_proxy https://localhost:54321 {
+		proxy_status_name proxy-3.example.com
+	}
+}

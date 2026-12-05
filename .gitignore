@@ -32,6 +32,4 @@ google-application-credentials*.json
 # Self-signed demo certificate used by tests and screenshots (no private key).
 !test/fixtures/**/*.pem
 test/integration/out/
-!docs/demo/apache2/ssl/*
-docs/images/frames/
 .cache/

@@ -1,0 +1,13 @@
+:80 {
+	@books url_pattern /books/:id
+	respond @books "book {http.url_pattern.pathname.id}"
+
+	@scoped url_pattern /api/:version/* {
+		base_url https://example.com
+		ignore_case
+	}
+	respond @scoped "scoped"
+
+	@absolute url_pattern https://example.com/users/:name
+	respond @absolute "user {http.url_pattern.pathname.name}"
+}

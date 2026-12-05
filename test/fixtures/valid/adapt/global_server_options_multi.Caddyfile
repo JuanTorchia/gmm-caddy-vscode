@@ -1,0 +1,28 @@
+{
+	servers {
+		timeouts {
+			idle 90s
+		}
+		strict_sni_host insecure_off
+	}
+	servers :80 {
+		timeouts {
+			idle 60s
+		}
+	}
+	servers :443 {
+		timeouts {
+			idle 30s
+		}
+		strict_sni_host
+	}
+}
+
+foo.com {
+}
+
+http://bar.com {
+}
+
+:8080 {
+}

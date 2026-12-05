@@ -1,0 +1,29 @@
+{
+	servers {
+		listener_wrappers {
+			http_redirect
+			tls
+		}
+		timeouts {
+			read_body 30s
+			read_header 30s
+			write 30s
+			idle 30s
+		}
+		max_header_size 100MB
+		enable_full_duplex
+		log_credentials
+		protocols h1 h2 h2c h3
+		strict_sni_host
+		trusted_proxies static private_ranges
+		client_ip_headers Custom-Real-Client-IP X-Forwarded-For
+		client_ip_headers A-Third-One
+		keepalive_interval 20s
+		keepalive_idle 20s
+		keepalive_count 10
+		0rtt off
+	}
+}
+
+foo.com {
+}

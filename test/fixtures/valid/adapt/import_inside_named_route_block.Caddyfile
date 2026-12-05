@@ -1,0 +1,13 @@
+(common) {
+	route /api/* {
+		respond "api"
+	}
+}
+
+&(foo) {
+	import common
+}
+
+localhost:9080 {
+	invoke foo
+}

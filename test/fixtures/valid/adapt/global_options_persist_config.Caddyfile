@@ -1,0 +1,6 @@
+{
+	persist_config off
+}
+
+:8881 {
+}

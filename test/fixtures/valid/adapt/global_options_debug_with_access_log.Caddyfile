@@ -1,0 +1,9 @@
+{
+	debug
+}
+
+:8881 {
+	log {
+		format console
+	}
+}

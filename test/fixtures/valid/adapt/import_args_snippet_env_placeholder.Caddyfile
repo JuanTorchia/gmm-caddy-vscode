@@ -1,0 +1,7 @@
+(foo) {
+	respond {env.FOO}
+}
+
+:80 {
+	import foo
+}

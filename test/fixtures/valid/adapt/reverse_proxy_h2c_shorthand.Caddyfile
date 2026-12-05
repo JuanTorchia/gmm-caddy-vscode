@@ -1,0 +1,5 @@
+:8884
+
+reverse_proxy h2c://localhost:8080
+
+reverse_proxy unix+h2c//run/app.sock

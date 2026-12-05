@@ -1,0 +1,11 @@
+localhost
+
+respond "hello from localhost"
+tls {
+	issuer acme {
+		dns_ttl 5m10s
+	}
+	issuer zerossl api_key {
+		dns_ttl 10m20s
+	}
+}

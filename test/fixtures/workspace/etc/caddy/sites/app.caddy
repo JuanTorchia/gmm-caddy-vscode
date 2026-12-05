@@ -1,0 +1,4 @@
+app.example.test {
+	import security
+	reverse_proxy app:8080
+}

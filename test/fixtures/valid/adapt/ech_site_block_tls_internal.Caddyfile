@@ -1,0 +1,8 @@
+{
+	email nobody@example.com
+	ech example.com ech.example.net
+}
+
+example.com {
+	tls internal
+}

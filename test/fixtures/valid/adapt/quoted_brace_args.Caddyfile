@@ -1,0 +1,5 @@
+:8080 {
+	header X-Curly-Open "{"
+	header X-Curly-Close "}"
+	respond "{"
+}

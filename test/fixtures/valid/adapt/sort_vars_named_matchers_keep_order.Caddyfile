@@ -1,0 +1,9 @@
+:80
+
+@first header X-Test a
+@second header X-Test a
+@third header X-Other b
+
+vars @first value first
+vars @second value second
+vars @third value third

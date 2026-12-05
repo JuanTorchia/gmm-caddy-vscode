@@ -1,0 +1,17 @@
+*.example.com {
+	@foo host foo.example.com
+	handle @foo {
+		handle_path /strip {
+			respond "this should be first"
+		}
+		handle_path /strip* {
+			respond "this should be second"
+		}
+		handle {
+			respond "this should be last"
+		}
+	}
+	handle {
+		respond "this should be last"
+	}
+}
