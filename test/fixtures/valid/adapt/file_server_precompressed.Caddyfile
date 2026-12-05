@@ -1,0 +1,9 @@
+:80
+
+file_server {
+	precompressed zstd br gzip
+}
+
+file_server {
+	precompressed
+}

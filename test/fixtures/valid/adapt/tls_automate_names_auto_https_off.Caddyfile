@@ -1,0 +1,8 @@
+{
+	auto_https off
+	tls_automate_names mail.example.com
+}
+
+foo.example.com {
+	respond "hi"
+}

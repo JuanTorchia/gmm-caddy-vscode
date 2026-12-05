@@ -1,0 +1,5 @@
+:80 {
+	metrics /metrics {
+		disable_openmetrics
+	}
+}

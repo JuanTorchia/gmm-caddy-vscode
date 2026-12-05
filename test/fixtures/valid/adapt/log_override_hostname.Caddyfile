@@ -1,0 +1,16 @@
+*.example.com {
+	log {
+		hostnames foo.example.com bar.example.com
+		output file /foo-bar.txt
+	}
+	log {
+		hostnames baz.example.com
+		output file /baz.txt
+	}
+}
+
+example.com:8443 {
+	log {
+		output file /port.txt
+	}
+}

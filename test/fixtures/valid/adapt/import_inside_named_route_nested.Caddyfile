@@ -1,0 +1,15 @@
+(inner) {
+	respond "inner"
+}
+
+(outer) {
+	import inner
+}
+
+&(foo) {
+	import outer
+}
+
+localhost:9080 {
+	invoke foo
+}

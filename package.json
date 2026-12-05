@@ -1,0 +1,336 @@
+{
+  "name": "gmm-caddy-vscode",
+  "displayName": "Caddyfile (GMM)",
+  "description": "Caddyfile support with a real language server: directives, global options and matchers checked by where they are, hover docs from caddyserver.com, completion with placeholders, import navigation, a formatter consistent with caddy fmt that never drops lines, TLS and security lint, and CertView integration.",
+  "version": "0.1.0",
+  "publisher": "gmm",
+  "author": {
+    "name": "Juan Torchia"
+  },
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/JuanTorchia/gmm-caddy-vscode"
+  },
+  "bugs": {
+    "url": "https://github.com/JuanTorchia/gmm-caddy-vscode/issues"
+  },
+  "homepage": "https://gmmhub.net/?utm_source=marketplace&utm_medium=extension&utm_campaign=gmm-caddy-vscode",
+  "sponsor": {
+    "url": "https://github.com/sponsors/JuanTorchia"
+  },
+  "engines": {
+    "vscode": "^1.110.0",
+    "node": ">=24.0.0"
+  },
+  "categories": [
+    "Programming Languages",
+    "Linters",
+    "Formatters",
+    "Snippets"
+  ],
+  "keywords": [
+    "caddy",
+    "caddyfile",
+    "caddy2",
+    "caddy-server",
+    "reverse-proxy",
+    "web-server",
+    "config",
+    "lsp",
+    "linter",
+    "formatter",
+    "devops",
+    "tls",
+    "certificates",
+    "mozilla",
+    "hsts",
+    "https"
+  ],
+  "icon": "images/icon.png",
+  "galleryBanner": {
+    "color": "#1a1a2e",
+    "theme": "dark"
+  },
+  "main": "./client/out/extension.js",
+  "activationEvents": [
+    "onLanguage:plaintext",
+    "onLanguage:ini",
+    "onLanguage:properties",
+    "onLanguage:conf",
+    "workspaceContains:**/Caddyfile"
+  ],
+  "contributes": {
+    "languages": [
+      {
+        "id": "caddyfile",
+        "aliases": [
+          "Caddyfile",
+          "caddyfile",
+          "Caddy"
+        ],
+        "extensions": [
+          ".caddyfile",
+          ".Caddyfile",
+          ".caddy"
+        ],
+        "filenames": [
+          "Caddyfile"
+        ],
+        "filenamePatterns": [
+          "Caddyfile.*",
+          "Caddyfile-*",
+          "*.caddyfile",
+          "*.Caddyfile"
+        ],
+        "configuration": "./language-configuration.json"
+      }
+    ],
+    "grammars": [
+      {
+        "language": "caddyfile",
+        "scopeName": "source.caddyfile",
+        "path": "./syntaxes/caddyfile.tmLanguage.json"
+      }
+    ],
+    "snippets": [
+      {
+        "language": "caddyfile",
+        "path": "./snippets/caddyfile.json"
+      }
+    ],
+    "configuration": {
+      "title": "Caddyfile",
+      "properties": {
+        "caddy.validate.enable": {
+          "type": "boolean",
+          "default": true,
+          "markdownDescription": "Enable Caddyfile diagnostics."
+        },
+        "caddy.validate.unknownDirectives": {
+          "type": "boolean",
+          "default": true,
+          "markdownDescription": "Warn about directives, global options, subdirectives and matchers that are not part of standard Caddy. Turn off if you build Caddy with many plugins."
+        },
+        "caddy.validate.ignoredDirectives": {
+          "type": "array",
+          "default": [],
+          "items": {
+            "type": "string"
+          },
+          "uniqueItems": true,
+          "markdownDescription": "Plugin directives, global options, subdirectives and matchers that are never reported as unknown (for example `crowdsec`, `rate_limit`, `cache`)."
+        },
+        "caddy.validate.missingFiles": {
+          "type": "boolean",
+          "default": true,
+          "markdownDescription": "Report imported files and certificate files (`tls <cert> <key>`, `ca_root`) that cannot be found next to the Caddyfile or in the workspace (Information)."
+        },
+        "caddy.validate.placeholders": {
+          "type": "boolean",
+          "default": true,
+          "markdownDescription": "Warn about `{http.request.*}` placeholders that Caddy does not define (usually typos)."
+        },
+        "caddy.tls.lint.enable": {
+          "type": "boolean",
+          "default": true,
+          "markdownDescription": "Check `tls { protocols … ciphers … }`, HSTS `max-age`, `insecure_secrets_log` and `tls_insecure_skip_verify` against the Mozilla profile in `caddy.tls.profile` ([rules](https://github.com/JuanTorchia/gmm-caddy-vscode/blob/main/docs/tls-lint.md))."
+        },
+        "caddy.tls.profile": {
+          "type": "string",
+          "default": "intermediate",
+          "enum": [
+            "intermediate",
+            "modern"
+          ],
+          "enumDescriptions": [
+            "TLS 1.2 and 1.3 with AEAD ciphers. Recommended for almost every server.",
+            "TLS 1.3 only, for services whose clients are all recent."
+          ],
+          "markdownDescription": "Mozilla profile used by the TLS lint."
+        },
+        "caddy.tls.lint.disabledRules": {
+          "type": "array",
+          "default": [],
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "enum": [
+              "tls-weak-protocol",
+              "tls-protocol-not-in-profile",
+              "tls-weak-cipher",
+              "tls-cipher-not-in-profile",
+              "tls-hsts-short-max-age",
+              "tls-secrets-log",
+              "tls-insecure-skip-verify"
+            ]
+          },
+          "markdownDescription": "TLS lint rules that are never reported. To silence one line instead, add `# gmm-lint-disable-next-line <rule>` above it."
+        },
+        "caddy.security.lint.enable": {
+          "type": "boolean",
+          "default": true,
+          "markdownDescription": "Report Caddy settings that expose control or credentials: an admin API on a public interface, plaintext `basic_auth` passwords, `tls internal` on public names, on-demand TLS without `ask`, upstreams taken from the Host header ([rules](https://github.com/JuanTorchia/gmm-caddy-vscode/blob/main/docs/security-lint.md))."
+        },
+        "caddy.security.lint.disabledRules": {
+          "type": "array",
+          "default": [],
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "enum": [
+              "sec-admin-exposed",
+              "sec-basic-auth-plaintext",
+              "sec-internal-ca-public",
+              "sec-on-demand-unrestricted",
+              "sec-proxy-host-placeholder"
+            ]
+          },
+          "markdownDescription": "Security lint rules that are never reported. To silence one line instead, add `# gmm-lint-disable-next-line <rule>` above it."
+        },
+        "caddy.certificates.diagnostics": {
+          "type": "boolean",
+          "default": true,
+          "markdownDescription": "Inspect the certificates and keys that `tls <cert> <key>`, `SSLCertificateKeyFile` and `SSLCertificateChainFile` point to: expired or expiring certificates, a key that does not match, `ServerName`/`ServerAlias` entries outside the certificate's SANs, and chains that are out of order or lack the intermediate. Only files inside the workspace are read, and private keys are never shown."
+        },
+        "caddy.certificates.expiryWarningDays": {
+          "type": "integer",
+          "default": 30,
+          "minimum": 0,
+          "markdownDescription": "Warn when a certificate expires within this many days."
+        },
+        "caddy.certificates.allowOutsideWorkspace": {
+          "type": "boolean",
+          "default": false,
+          "markdownDescription": "Also read certificate and key files outside the workspace folders (for example `/etc/letsencrypt/live/…` on this machine) for hovers and diagnostics. Off by default: such files are skipped silently."
+        },
+        "caddy.completion.enable": {
+          "type": "boolean",
+          "default": true,
+          "markdownDescription": "Enable context-aware completion of directives, global options, subdirectives, matchers and placeholders."
+        },
+        "caddy.certView.codeLens": {
+          "type": "boolean",
+          "default": true,
+          "markdownDescription": "Show an **Open in CertView** CodeLens above `tls <cert> <key>` and `ca_root` when the [CertView](https://marketplace.visualstudio.com/items?itemName=gmm.certview) extension is installed."
+        },
+        "caddy.executable": {
+          "type": "string",
+          "default": "caddy",
+          "scope": "machine-overridable",
+          "markdownDescription": "The `caddy` binary used by **Caddy: Check with caddy adapt**, **Caddy: Show Adapted JSON** and **Caddy: Hash Password**. Editing, linting and formatting never need it."
+        },
+        "caddy.trace.server": {
+          "type": "string",
+          "default": "off",
+          "enum": [
+            "off",
+            "messages",
+            "verbose"
+          ],
+          "markdownDescription": "Controls LSP message tracing. Set to `messages` or `verbose` to debug language server communication."
+        }
+      }
+    },
+    "commands": [
+      {
+        "command": "caddy.restartServer",
+        "title": "Caddy: Restart Language Server"
+      },
+      {
+        "command": "caddy.checkWithCaddy",
+        "title": "Caddy: Check with caddy adapt"
+      },
+      {
+        "command": "caddy.showAdaptedJson",
+        "title": "Caddy: Show Adapted JSON"
+      },
+      {
+        "command": "caddy.hashPassword",
+        "title": "Caddy: Hash Password for basic_auth"
+      },
+      {
+        "command": "caddy.openInCertView",
+        "title": "Caddy: Open Certificate in CertView"
+      }
+    ],
+    "menus": {
+      "commandPalette": [
+        {
+          "command": "caddy.openInCertView",
+          "when": "false"
+        },
+        {
+          "command": "caddy.checkWithCaddy",
+          "when": "editorLangId == caddyfile"
+        },
+        {
+          "command": "caddy.showAdaptedJson",
+          "when": "editorLangId == caddyfile"
+        }
+      ]
+    },
+    "configurationDefaults": {
+      "[caddyfile]": {
+        "editor.insertSpaces": false,
+        "editor.detectIndentation": false
+      }
+    }
+  },
+  "scripts": {
+    "vscode:prepublish": "npm run build",
+    "compile": "tsc -b",
+    "build": "npm run build:client && npm run build:server",
+    "build:client": "esbuild client/src/extension.ts --bundle --outfile=client/out/extension.js --external:vscode --format=cjs --platform=node --minify",
+    "build:server": "esbuild server/src/server.ts --bundle --outfile=server/out/server.js --format=cjs --platform=node --minify",
+    "watch": "npm run watch:client & npm run watch:server",
+    "watch:client": "esbuild client/src/extension.ts --bundle --outfile=client/out/extension.js --external:vscode --format=cjs --platform=node --sourcemap --watch",
+    "watch:server": "esbuild server/src/server.ts --bundle --outfile=server/out/server.js --format=cjs --platform=node --sourcemap --watch",
+    "lint": "eslint . && node scripts/check-vscode-types.cjs",
+    "lint:fix": "eslint . --fix",
+    "test": "npm run test:unit && npm run test:integration",
+    "test:unit": "jest",
+    "test:integration": "tsc -p test/integration/tsconfig.json && node ./test/integration/runTests.js",
+    "catalog:generate": "node scripts/generate-catalog.cjs",
+    "catalog:check": "node scripts/generate-catalog.cjs --check",
+    "package": "vsce package --no-dependencies",
+    "package:check": "node scripts/check-vsix-contents.cjs",
+    "tls:generate": "node scripts/generate-tls-profiles.cjs",
+    "tls:check": "node scripts/generate-tls-profiles.cjs --check",
+    "tlds:generate": "node scripts/generate-tlds.cjs",
+    "tlds:check": "node scripts/generate-tlds.cjs --check"
+  },
+  "devDependencies": {
+    "@eslint/js": "10.0.1",
+    "@types/jest": "30.0.0",
+    "@types/mocha": "10.0.10",
+    "@types/node": "26.6.11",
+    "@types/vscode": "1.110.0",
+    "@typescript-eslint/eslint-plugin": "8.74.0",
+    "@typescript-eslint/parser": "8.74.0",
+    "@vscode/test-electron": "3.1.0",
+    "@vscode/vsce": "4.1.1",
+    "esbuild": "0.28.2",
+    "eslint": "10.16.0",
+    "eslint-plugin-security": "4.2.1",
+    "glob": "15.0.0",
+    "globals": "17.14.0",
+    "jest": "30.5.2",
+    "jest-util": "30.5.1",
+    "mocha": "12.0.3",
+    "ts-jest": "29.4.15",
+    "typescript": "6.0",
+    "vscode-languageclient": "12.0.0",
+    "vscode-languageserver": "11.0.2",
+    "vscode-languageserver-textdocument": "1.0.16",
+    "vscode-languageserver-types": "3.18.6"
+  },
+  "overrides": {
+    "serialize-javascript": "7.1.4",
+    "brace-expansion": "^5.0.12",
+    "test-exclude": "^8.0.0",
+    "minimatch": "11.0.10",
+    "glob": "$glob",
+    "qs": "6.17.1"
+  }
+}

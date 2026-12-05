@@ -1,0 +1,63 @@
+import * as fs from 'fs';
+import * as path from 'path';
+import { DiagnosticSeverity } from 'vscode-languageserver-types';
+import { DEFAULT_LINT_OPTIONS } from '../../server/src/validation/rules/shared';
+import { codes, describe_, FIXTURES, lintFixture } from '../helpers/lint';
+
+function filesUnder(relative: string): string[] {
+  return fs
+    .readdirSync(path.join(FIXTURES, relative), { withFileTypes: true, recursive: true })
+    .filter((entry) => entry.isFile() && entry.name.endsWith('Caddyfile'))
+    .map((entry) => path.relative(FIXTURES, path.join(entry.parentPath, entry.name)).split(path.sep).join('/'))
+    .sort();
+}
+
+/**
+ * Every file here is accepted by `caddy adapt` of the caddy:2 image (scripts/check-with-caddy.sh):
+ * - valid/adapt: the Caddyfile half of Caddy's own adapter tests (caddytest/integration/caddyfile_adapt),
+ * - valid/docs: every complete Caddyfile example of the caddyserver.com docs,
+ * - valid/projects: Caddyfiles shipped by popular projects (Hoppscotch, Authelia, authentik, caddyserver.com, Pi-hole).
+ * The linter must stay silent on them. The TLS and security lints report what those files do on
+ * purpose (they test or document these settings); `OPT_IN` lists every such finding.
+ */
+const VALID = [...filesUnder('valid/adapt'), ...filesUnder('valid/docs'), ...filesUnder('valid/projects')];
+
+describe('real-world Caddyfiles produce no diagnostics', () => {
+  it('covers the adapter tests, the docs examples and real projects', () => {
+    expect(VALID.length).toBeGreaterThan(380);
+  });
+
+  it.each(VALID)('%s', (fixture) => {
+    const quiet = { missingFiles: false, tls: { ...DEFAULT_LINT_OPTIONS.tls, enabled: false }, security: { ...DEFAULT_LINT_OPTIONS.security, enabled: false } };
+    expect(describe_(lintFixture(fixture, quiet))).toEqual([]);
+  });
+});
+
+/** Every TLS and security finding in the valid corpus: settings the files use on purpose. */
+const OPT_IN: Record<string, string[]> = {
+  'valid/adapt/enable_tls_for_catch_all_site.Caddyfile': ['sec-on-demand-unrestricted'],
+  'valid/adapt/reverse_proxy_port_range.Caddyfile': ['sec-proxy-host-placeholder'],
+  'valid/adapt/tls_automation_policies_1.Caddyfile': ['sec-on-demand-unrestricted'],
+  'valid/adapt/tls_automation_policies_2.Caddyfile': ['sec-on-demand-unrestricted'],
+  'valid/adapt/tls_automation_policies_5.Caddyfile': ['sec-on-demand-unrestricted'],
+  'valid/adapt/tls_automation_wildcard_shadowing_merge_reverse.Caddyfile': ['sec-internal-ca-public'],
+  'valid/docs/options-10.Caddyfile': ['sec-admin-exposed'],
+  'valid/docs/options-7.Caddyfile': ['sec-admin-exposed'],
+  'valid/docs/reverse_proxy-6.Caddyfile': ['tls-insecure-skip-verify'],
+  'valid/docs/tls-2.Caddyfile': ['sec-on-demand-unrestricted'],
+  'valid/projects/authelia-suite.Caddyfile': ['tls-insecure-skip-verify'],
+};
+
+describe('TLS and security lints on the real-world corpus', () => {
+  it.each(VALID)('%s', (fixture) => {
+    expect(codes(lintFixture(fixture, { missingFiles: false }))).toEqual(OPT_IN[fixture] ?? []);
+  });
+});
+
+describe('Caddyfiles that need plugins', () => {
+  it.each(filesUnder('plugins'))('%s only gets plugin warnings', (fixture) => {
+    const diagnostics = lintFixture(fixture, { missingFiles: false });
+    expect(diagnostics.length).toBeGreaterThan(0);
+    expect(diagnostics.filter((d) => d.severity === DiagnosticSeverity.Error).map((d) => d.message)).toEqual([]);
+  });
+});

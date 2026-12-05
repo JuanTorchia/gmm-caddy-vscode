@@ -1,0 +1,8 @@
+{
+	email nobody@example.com
+	tls_automate_names *.example.com
+}
+
+foo.example.com {
+	respond "Hello world"
+}

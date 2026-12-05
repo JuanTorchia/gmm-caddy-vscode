@@ -1,0 +1,5 @@
+localhost:80 {
+	respond /version 200 {
+		body "hello from localhost"
+	}
+}

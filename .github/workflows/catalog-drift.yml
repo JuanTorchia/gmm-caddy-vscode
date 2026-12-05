@@ -1,0 +1,34 @@
+name: Catalog drift
+
+# Fails when a new Caddy release or new Caddyfile docs are out, when the committed
+# catalog no longer matches its pinned sources, or when Mozilla publishes a TLS
+# guideline newer than the pinned one. Fix by moving the pins in
+# scripts/generate-catalog.cjs / scripts/generate-tls-profiles.cjs, regenerating
+# (npm run catalog:generate, npm run tls:generate) and opening a PR.
+on:
+  schedule:
+    - cron: "0 9 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '24.x'
+
+      - name: Compare catalog with the Caddy docs and source
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: npm run catalog:check
+
+      - name: Compare TLS profiles with the Mozilla guideline
+        if: ${{ !cancelled() }}
+        run: npm run tls:check

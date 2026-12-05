@@ -1,0 +1,9 @@
+{
+	email foo@bar
+}
+
+localhost {
+}
+
+example.com {
+}

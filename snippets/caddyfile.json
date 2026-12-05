@@ -1,0 +1,69 @@
+{
+  "Site block": {
+    "prefix": "site",
+    "body": ["${1:example.com} {", "\t$0", "}"],
+    "description": "A site block: addresses, then the directives that serve them"
+  },
+  "Global options": {
+    "prefix": "global",
+    "body": ["{", "\temail ${1:admin@example.com}", "\t$0", "}"],
+    "description": "The global options block (must be the first block of the Caddyfile)"
+  },
+  "Reverse proxy site": {
+    "prefix": "proxy",
+    "body": ["${1:example.com} {", "\treverse_proxy ${2:localhost:8080}", "}"],
+    "description": "A site that proxies every request to an upstream"
+  },
+  "Static file server": {
+    "prefix": "files",
+    "body": ["${1:example.com} {", "\troot * ${2:/srv}", "\tencode", "\tfile_server", "}"],
+    "description": "Serve static files with compression"
+  },
+  "Single-page app": {
+    "prefix": "spa",
+    "body": ["${1:example.com} {", "\troot * ${2:/srv}", "\tencode", "\ttry_files {path} /index.html", "\tfile_server", "}"],
+    "description": "Serve a single-page app: unknown paths fall back to index.html"
+  },
+  "PHP site": {
+    "prefix": "php",
+    "body": ["${1:example.com} {", "\troot * ${2:/var/www/html}", "\tencode", "\tphp_fastcgi ${3:unix//run/php/php-fpm.sock}", "\tfile_server", "}"],
+    "description": "A PHP site served by PHP-FPM"
+  },
+  "Named matcher": {
+    "prefix": "@matcher",
+    "body": ["@${1:name} {", "\t${2:path} ${3:/api/*}", "}"],
+    "description": "A named request matcher"
+  },
+  "Snippet": {
+    "prefix": "snippet",
+    "body": ["(${1:name}) {", "\t$0", "}"],
+    "description": "A reusable snippet, used with import"
+  },
+  "Handle path": {
+    "prefix": "handle_path",
+    "body": ["handle_path ${1:/api/*} {", "\treverse_proxy ${2:localhost:8080}", "}"],
+    "description": "Route a path prefix (stripped) to its own handlers"
+  },
+  "Redirect www": {
+    "prefix": "redirwww",
+    "body": ["www.${1:example.com} {", "\tredir https://${1:example.com}{uri} permanent", "}"],
+    "description": "Redirect www to the bare domain"
+  },
+  "Basic auth": {
+    "prefix": "basic_auth",
+    "body": ["basic_auth ${1:/admin/*} {", "\t${2:user} ${3:\\$2a\\$14\\$hash-from-caddy-hash-password}", "}"],
+    "description": "HTTP basic authentication with a bcrypt hash (Caddy: Hash Password for basic_auth)"
+  },
+  "Security headers": {
+    "prefix": "headers",
+    "body": [
+      "header {",
+      "\tStrict-Transport-Security \"max-age=63072000\"",
+      "\tX-Content-Type-Options nosniff",
+      "\tReferrer-Policy strict-origin-when-cross-origin",
+      "\t-Server",
+      "}"
+    ],
+    "description": "Common response hardening headers"
+  }
+}

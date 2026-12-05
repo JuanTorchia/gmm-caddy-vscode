@@ -1,0 +1,12 @@
+{
+	ech example.com
+}
+
+example.com {
+	tls internal
+}
+
+:8443 {
+	tls internal
+	respond "catch-all"
+}

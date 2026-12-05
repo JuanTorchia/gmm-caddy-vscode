@@ -1,0 +1,8 @@
+:80
+
+handle {
+	respond <<END
+        line1
+        line2
+  END
+}

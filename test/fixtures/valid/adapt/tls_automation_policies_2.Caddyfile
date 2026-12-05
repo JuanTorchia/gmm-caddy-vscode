@@ -1,0 +1,17 @@
+# issue #3953
+{
+	cert_issuer zerossl api_key
+}
+
+example.com {
+	tls {
+		on_demand
+		key_type rsa2048
+	}
+}
+
+http://example.net {
+}
+
+:1234 {
+}

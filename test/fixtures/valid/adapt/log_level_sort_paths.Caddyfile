@@ -1,0 +1,6 @@
+:80
+
+log_level /foobar ERROR
+log_level /foo WARN
+log_level /foo* DEBUG
+log_level INFO

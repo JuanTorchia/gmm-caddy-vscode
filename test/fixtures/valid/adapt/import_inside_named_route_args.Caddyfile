@@ -1,0 +1,11 @@
+(common) {
+	respond "{args.0}"
+}
+
+&(foo) {
+	import common "hello"
+}
+
+localhost:9080 {
+	invoke foo
+}

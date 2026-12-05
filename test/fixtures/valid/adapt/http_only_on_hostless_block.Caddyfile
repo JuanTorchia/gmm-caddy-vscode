@@ -1,0 +1,4 @@
+# Issue #4113
+:80, http://example.com {
+	respond "foo"
+}

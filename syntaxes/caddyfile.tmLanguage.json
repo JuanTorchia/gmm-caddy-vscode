@@ -1,0 +1,155 @@
+{
+  "$schema": "https://raw.githubusercontent.com/martinring/tmlanguage/master/tmlanguage.json",
+  "name": "Caddyfile",
+  "scopeName": "source.caddyfile",
+  "patterns": [
+    { "include": "#comment" },
+    { "include": "#global-options" },
+    { "include": "#snippet" },
+    { "include": "#named-route" },
+    { "include": "#site" },
+    { "include": "#import" },
+    { "include": "#statement" }
+  ],
+  "repository": {
+    "comment": {
+      "match": "(?:^|(?<=\\s))(#.*)$",
+      "captures": { "1": { "name": "comment.line.number-sign.caddyfile" } }
+    },
+    "global-options": {
+      "begin": "^(\\{)\\s*(?=$|#)",
+      "beginCaptures": { "1": { "name": "punctuation.section.block.begin.caddyfile" } },
+      "end": "^\\s*(\\})",
+      "endCaptures": { "1": { "name": "punctuation.section.block.end.caddyfile" } },
+      "name": "meta.block.global-options.caddyfile",
+      "patterns": [{ "include": "#block-body" }]
+    },
+    "snippet": {
+      "begin": "^\\s*(\\()([^)\\s]+)(\\))\\s*(\\{)",
+      "beginCaptures": {
+        "1": { "name": "punctuation.definition.snippet.begin.caddyfile" },
+        "2": { "name": "entity.name.function.snippet.caddyfile" },
+        "3": { "name": "punctuation.definition.snippet.end.caddyfile" },
+        "4": { "name": "punctuation.section.block.begin.caddyfile" }
+      },
+      "end": "(\\})",
+      "endCaptures": { "1": { "name": "punctuation.section.block.end.caddyfile" } },
+      "name": "meta.block.snippet.caddyfile",
+      "patterns": [{ "include": "#block-body" }]
+    },
+    "named-route": {
+      "begin": "^\\s*(&\\()([^)\\s]+)(\\))\\s*(\\{)",
+      "beginCaptures": {
+        "1": { "name": "punctuation.definition.named-route.begin.caddyfile" },
+        "2": { "name": "entity.name.function.named-route.caddyfile" },
+        "3": { "name": "punctuation.definition.named-route.end.caddyfile" },
+        "4": { "name": "punctuation.section.block.begin.caddyfile" }
+      },
+      "end": "(\\})",
+      "endCaptures": { "1": { "name": "punctuation.section.block.end.caddyfile" } },
+      "name": "meta.block.named-route.caddyfile",
+      "patterns": [{ "include": "#block-body" }]
+    },
+    "site": {
+      "begin": "^([^\\s#{}(&][^{#]*?)\\s*(\\{)\\s*(?=$|#)",
+      "beginCaptures": {
+        "1": { "name": "entity.name.section.site.caddyfile", "patterns": [{ "include": "#placeholder" }] },
+        "2": { "name": "punctuation.section.block.begin.caddyfile" }
+      },
+      "end": "(\\})",
+      "endCaptures": { "1": { "name": "punctuation.section.block.end.caddyfile" } },
+      "name": "meta.block.site.caddyfile",
+      "patterns": [{ "include": "#block-body" }]
+    },
+    "block-body": {
+      "patterns": [
+        { "include": "#comment" },
+        { "include": "#nested-block" },
+        { "include": "#import" },
+        { "include": "#matcher-definition" },
+        { "include": "#statement" }
+      ]
+    },
+    "nested-block": {
+      "begin": "^\\s*([^\\s#{}]+)((?:\\s+[^#]*?)?)\\s*(\\{)\\s*(?=$|#)",
+      "beginCaptures": {
+        "1": { "patterns": [{ "include": "#name" }] },
+        "2": { "patterns": [{ "include": "#arguments" }] },
+        "3": { "name": "punctuation.section.block.begin.caddyfile" }
+      },
+      "end": "(\\})",
+      "endCaptures": { "1": { "name": "punctuation.section.block.end.caddyfile" } },
+      "patterns": [{ "include": "#block-body" }]
+    },
+    "name": {
+      "patterns": [
+        { "match": "^@[^\\s{}]*$", "name": "entity.name.tag.matcher.caddyfile" },
+        { "match": "^[A-Za-z_][\\w-]*$", "name": "keyword.other.directive.caddyfile" },
+        { "include": "#arguments" }
+      ]
+    },
+    "matcher-definition": {
+      "match": "^\\s*(@[^\\s{}#]*)\\s+(?:([a-z_]+)\\b)?",
+      "captures": {
+        "1": { "name": "entity.name.tag.matcher.caddyfile" },
+        "2": { "name": "support.function.matcher.caddyfile" }
+      }
+    },
+    "import": {
+      "match": "^\\s*(import)\\s+([^\\s#]+)",
+      "captures": {
+        "1": { "name": "keyword.control.import.caddyfile" },
+        "2": { "name": "string.unquoted.import.caddyfile", "patterns": [{ "include": "#placeholder" }] }
+      }
+    },
+    "statement": {
+      "begin": "^\\s*([A-Za-z_][\\w-]*)(?=\\s|$)",
+      "beginCaptures": { "1": { "name": "keyword.other.directive.caddyfile" } },
+      "end": "(?=$|\\{\\s*(?:$|#)|\\})",
+      "patterns": [{ "include": "#arguments" }]
+    },
+    "arguments": {
+      "patterns": [
+        { "include": "#comment" },
+        { "include": "#heredoc" },
+        { "include": "#string-double" },
+        { "include": "#string-backtick" },
+        { "include": "#placeholder" },
+        { "match": "(?<![\\w.-])@[^\\s{}#]+", "name": "entity.name.tag.matcher.caddyfile" },
+        { "match": "\\b\\d+(?:\\.\\d+)?(?:ns|us|µs|ms|s|m|h|d|[kKMGT]i?[bB]?)?\\b", "name": "constant.numeric.caddyfile" },
+        { "match": "(?<=\\s)(?:on|off|true|false|internal)(?=\\s|$)", "name": "constant.language.caddyfile" }
+      ]
+    },
+    "heredoc": {
+      "begin": "(<<)([A-Za-z0-9_-]+)$",
+      "beginCaptures": {
+        "1": { "name": "punctuation.definition.string.begin.caddyfile" },
+        "2": { "name": "keyword.control.heredoc-token.caddyfile" }
+      },
+      "end": "^\\s*(\\2)(?=\\s|$)",
+      "endCaptures": { "1": { "name": "keyword.control.heredoc-token.caddyfile" } },
+      "contentName": "string.unquoted.heredoc.caddyfile"
+    },
+    "string-double": {
+      "begin": "(?<=^|\\s)\"",
+      "end": "\"",
+      "name": "string.quoted.double.caddyfile",
+      "patterns": [
+        { "match": "\\\\.", "name": "constant.character.escape.caddyfile" },
+        { "include": "#placeholder" }
+      ]
+    },
+    "string-backtick": {
+      "begin": "(?<=^|\\s)`",
+      "end": "`",
+      "name": "string.quoted.other.backtick.caddyfile",
+      "patterns": [{ "include": "#placeholder" }]
+    },
+    "placeholder": {
+      "patterns": [
+        { "match": "\\{\\$[A-Za-z_][A-Za-z0-9_]*(?::[^}]*)?\\}", "name": "variable.other.environment.caddyfile" },
+        { "match": "(?<!\\\\)\\{[A-Za-z_%?][\\w.:\\[\\]*>-]*\\}", "name": "variable.other.placeholder.caddyfile" }
+      ]
+    }
+  }
+}

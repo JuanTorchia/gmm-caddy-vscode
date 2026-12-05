@@ -1,0 +1,6 @@
+:80
+
+log_level debug
+log_level INFO
+log_level warn
+log_level ERROR

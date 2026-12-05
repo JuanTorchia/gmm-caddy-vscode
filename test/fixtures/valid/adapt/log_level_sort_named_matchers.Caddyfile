@@ -1,0 +1,9 @@
+:80
+
+@first header X-Test a
+@second header X-Test a
+@third header X-Other b
+
+log_level @first INFO
+log_level @second WARN
+log_level @third ERROR

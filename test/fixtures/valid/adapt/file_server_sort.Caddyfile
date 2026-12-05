@@ -1,0 +1,7 @@
+:80
+
+file_server {
+	browse {
+		sort size desc
+	}
+}

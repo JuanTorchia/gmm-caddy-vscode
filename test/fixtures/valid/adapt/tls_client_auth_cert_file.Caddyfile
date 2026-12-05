@@ -1,0 +1,11 @@
+localhost
+
+respond "hello from localhost"
+tls {
+	client_auth {
+		mode request
+		trust_pool file {
+			pem_file ../caddy.ca.cer
+		}
+	}
+}

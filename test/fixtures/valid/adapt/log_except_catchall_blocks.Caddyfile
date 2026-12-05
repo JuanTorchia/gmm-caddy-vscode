@@ -1,0 +1,10 @@
+http://localhost:2020 {
+	log
+	log_skip /first-hidden*
+	log_skip /second-hidden*
+	respond 200
+}
+
+:2020 {
+	respond 418
+}

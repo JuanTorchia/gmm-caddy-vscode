@@ -1,0 +1,11 @@
+{
+	email nobody@example.com
+	tls_automate_names foo.example.com bar.example.com
+}
+
+foo.example.com {
+	tls {
+		ca https://acme.example.test/directory
+	}
+	respond "served with its own issuer"
+}

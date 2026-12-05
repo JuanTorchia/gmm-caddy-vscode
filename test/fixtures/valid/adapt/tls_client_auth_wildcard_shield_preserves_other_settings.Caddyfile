@@ -1,0 +1,17 @@
+*.example.com {
+	tls {
+		protocols tls1.2 tls1.3
+		alpn h2 http/1.1
+		client_auth {
+			mode require_and_verify
+			trust_pool file {
+				pem_file ../caddy.ca.cer
+			}
+		}
+	}
+	respond "wildcard"
+}
+
+public.example.com {
+	respond "public"
+}
