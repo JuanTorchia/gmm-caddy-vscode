@@ -38,6 +38,11 @@ describe('TLS lint', () => {
     expect(codes(lint(tlsBlock('\t\tciphers TLS_ECDHE_RSA_WITH_AES_128_GCM_SHA256'), modern))).toEqual(['tls-cipher-not-in-profile']);
   });
 
+  it('reports NULL cipher suites whether NULL ends the name or precedes another component', () => {
+    const diagnostics = lint(tlsBlock('\t\tciphers TLS_ECDH_ANON_WITH_NULL TLS_ECDH_ANON_WITH_NULL_SHA'));
+    expect(describe_(diagnostics)[0]).toContain('TLS_ECDH_ANON_WITH_NULL (NULL), TLS_ECDH_ANON_WITH_NULL_SHA (NULL)');
+  });
+
   it('reports the TLS key log and skipped upstream verification', () => {
     expect(codes(lint(tlsBlock('\t\tinsecure_secrets_log /tmp/keys.log')))).toEqual(['tls-secrets-log']);
     expect(codes(lint(site('\treverse_proxy https://app {\n\t\ttransport http {\n\t\t\ttls_insecure_skip_verify\n\t\t}\n\t}')))).toEqual(['tls-insecure-skip-verify']);

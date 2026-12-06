@@ -15,7 +15,7 @@ const DEPRECATED = new Set(['tls1.0', 'tls1.1']);
 const HSTS = 'strict-transport-security';
 
 const WEAK_CIPHERS: readonly (readonly [RegExp, string])[] = [
-  [/_NULL_|_NULL$/, 'NULL'],
+  [/_NULL(?:_|$)/, 'NULL'],
   [/_RC4_/, 'RC4'],
   [/3DES|_DES_/, '3DES'],
   [/_EXPORT/, 'EXPORT'],

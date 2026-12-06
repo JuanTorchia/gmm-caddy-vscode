@@ -2,7 +2,7 @@
   "name": "gmm-caddy-vscode",
   "displayName": "Caddyfile (GMM)",
   "description": "Caddyfile support with a real language server: directives, global options and matchers checked by where they are, hover docs from caddyserver.com, completion with placeholders, import navigation, a formatter consistent with caddy fmt that never drops lines, TLS and security lint, and CertView integration.",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "publisher": "gmm",
   "author": {
     "name": "Juan Torchia"

@@ -4,6 +4,12 @@ All notable changes to this extension are documented here. The format follows [K
 
 ## [Unreleased]
 
+## [0.1.1] - 2026-12-06
+
+### Fixed
+
+- Correctly identify TLS cipher suite names containing `NULL` without relying on ambiguous regular-expression alternation.
+
 ## [0.1.0] - 2026-12-05
 
 ### Added
@@ -21,5 +27,6 @@ All notable changes to this extension are documented here. The format follows [K
 - Optional commands that use an installed Caddy: check with `caddy adapt --validate`, show the adapted JSON, hash a password for `basic_auth`.
 - Snippets for common sites, matchers, snippets, redirects, basic auth and headers.
 
-[Unreleased]: https://github.com/JuanTorchia/gmm-caddy-vscode/compare/v0.1.0...HEAD
+[Unreleased]: https://github.com/JuanTorchia/gmm-caddy-vscode/compare/v0.1.1...HEAD
+[0.1.1]: https://github.com/JuanTorchia/gmm-caddy-vscode/compare/v0.1.0...v0.1.1
 [0.1.0]: https://github.com/JuanTorchia/gmm-caddy-vscode/releases/tag/v0.1.0
