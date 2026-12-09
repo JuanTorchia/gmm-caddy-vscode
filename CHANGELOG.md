@@ -4,6 +4,17 @@ All notable changes to this extension are documented here. The format follows [K
 
 ## [Unreleased]
 
+## [0.1.3] - 2026-12-09
+
+### Added
+
+- Add realistic, CI-checked examples for a secure reverse proxy, imports and snippets, diagnostics, and certificate-file checks.
+- Add install links, compatibility and troubleshooting guidance, contribution instructions, and a project code of conduct.
+
+### Changed
+
+- Route support questions to GitHub Discussions and expand issue and pull request guidance.
+
 ## [0.1.2] - 2026-12-09
 
 ### Fixed
@@ -38,7 +49,8 @@ All notable changes to this extension are documented here. The format follows [K
 - Optional commands that use an installed Caddy: check with `caddy adapt --validate`, show the adapted JSON, hash a password for `basic_auth`.
 - Snippets for common sites, matchers, snippets, redirects, basic auth and headers.
 
-[Unreleased]: https://github.com/JuanTorchia/gmm-caddy-vscode/compare/v0.1.2...HEAD
+[Unreleased]: https://github.com/JuanTorchia/gmm-caddy-vscode/compare/v0.1.3...HEAD
+[0.1.3]: https://github.com/JuanTorchia/gmm-caddy-vscode/compare/v0.1.2...v0.1.3
 [0.1.2]: https://github.com/JuanTorchia/gmm-caddy-vscode/compare/v0.1.1...v0.1.2
 [0.1.1]: https://github.com/JuanTorchia/gmm-caddy-vscode/compare/v0.1.0...v0.1.1
 [0.1.0]: https://github.com/JuanTorchia/gmm-caddy-vscode/releases/tag/v0.1.0

@@ -1,0 +1,16 @@
+{
+	admin :2019 # EXPECT: sec-admin-exposed
+}
+
+shop.example {
+	basic_auth {
+		operator plaintext-password # EXPECT: sec-basic-auth-plaintext
+	}
+
+	tls {
+		protocols tls1.0 # EXPECT: tls-weak-protocol
+	}
+
+	reverse_proxy {host}:8080 # EXPECT: sec-proxy-host-placeholder
+	respond {http.request.hots} # EXPECT: unknown-placeholder
+}

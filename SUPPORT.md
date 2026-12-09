@@ -1,5 +1,9 @@
 # Support
 
+For setup help and usage questions, use
+[GitHub Discussions](https://github.com/JuanTorchia/gmm-caddy-vscode/discussions/categories/q-a).
+The issue tracker is reserved for reproducible bugs and concrete feature requests.
+
 ## Bugs
 
 Open a bug report with:

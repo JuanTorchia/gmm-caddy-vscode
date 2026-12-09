@@ -1,0 +1,9 @@
+import snippets/security.caddy
+
+app.example {
+	import security
+
+	@assets path /assets/*
+	header @assets Cache-Control "public, max-age=31536000, immutable"
+	reverse_proxy 192.0.2.20:3000
+}

@@ -1,6 +1,8 @@
 # Caddyfile (GMM) — VS Code Extension
 
 [![CI](https://github.com/JuanTorchia/gmm-caddy-vscode/actions/workflows/ci.yml/badge.svg)](https://github.com/JuanTorchia/gmm-caddy-vscode/actions/workflows/ci.yml)
+[![Version](https://img.shields.io/visual-studio-marketplace/v/gmm.gmm-caddy-vscode?label=VS%20Code%20Marketplace)](https://marketplace.visualstudio.com/items?itemName=gmm.gmm-caddy-vscode)
+[![Installs](https://img.shields.io/visual-studio-marketplace/i/gmm.gmm-caddy-vscode?label=Installs)](https://marketplace.visualstudio.com/items?itemName=gmm.gmm-caddy-vscode)
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
 
 **Caddyfile support with a real language server.** Catch what `caddy adapt` would tell you — a global option inside a site, `tls` inside a `handle` block, a matcher you never defined, an unknown subdirective, an unclosed brace — while you type, with the caddyserver.com documentation one hover away. No Caddy binary needed.
@@ -13,6 +15,15 @@ Built and maintained by [Juan Torchia](https://github.com/JuanTorchia) as part o
 
 ---
 
+## Install
+
+- [VS Code Marketplace](https://marketplace.visualstudio.com/items?itemName=gmm.gmm-caddy-vscode) — select **Install**, or run `code --install-extension gmm.gmm-caddy-vscode`.
+- [Open VSX Registry](https://open-vsx.org/extension/gmm/gmm-caddy-vscode) — for VSCodium, Cursor, Windsurf, Gitpod and Eclipse Theia.
+- [JetBrains Marketplace](https://plugins.jetbrains.com/plugin/37054-caddyfile-gmm-) — the sibling plugin for IntelliJ IDEA, WebStorm, GoLand, PyCharm and other supported JetBrains IDEs.
+- [GMM product page](https://gmmhub.net/products/caddyfile-vscode) — overview, support and all editor links.
+
+Requires VS Code **1.110.0 or newer** (or a compatible Open VSX editor). For JetBrains IDEs, use the sibling plugin and its compatibility table.
+
 ## Why another Caddyfile extension
 
 Most Caddyfile extensions highlight syntax and, at best, shell out to `caddy fmt`. This one ships a language server with a catalog generated from two pinned sources: the official docs (every directive page, the global options, the request matchers and placeholders of caddyserver.com) and the Caddy source of the release it targets (which directives are HTTP handlers that may go inside `route`/`handle`, every subdirective the Caddyfile parsers accept, the HTTP placeholders). It uses that catalog to validate, complete and document your Caddyfile, and it formats like `caddy fmt` without the binary.
@@ -20,6 +31,15 @@ Most Caddyfile extensions highlight syntax and, at best, shell out to `caddy fmt
 It was checked against **400+ Caddyfiles that `caddy adapt` accepts** — Caddy's own adapter tests, every complete example in the Caddy docs, and the Caddyfiles of Hoppscotch, Authelia, authentik, caddyserver.com and Pi-hole — so that **valid Caddyfiles produce zero diagnostics**. See [how it compares](docs/competitive.md).
 
 ## Features
+
+Every feature has a small project you can open locally in [`examples/`](examples/README.md):
+
+| Feature | Try it in |
+| --- | --- |
+| Structural validation, TLS/security lint and quick fixes | [`diagnostics/Caddyfile`](examples/diagnostics/Caddyfile) |
+| Completion, hover docs, navigation, outline and formatting | [`secure-reverse-proxy/Caddyfile`](examples/secure-reverse-proxy/Caddyfile) |
+| Imports, snippets and named matchers | [`imports/Caddyfile`](examples/imports/Caddyfile) |
+| Certificate paths and certificate diagnostics | [`certificates/Caddyfile`](examples/certificates/Caddyfile) |
 
 ### Validation that mirrors `caddy adapt`
 
@@ -141,25 +161,53 @@ The `caddyfile` language is used for `Caddyfile`, `Caddyfile.*`, `Caddyfile-*`, 
 
 ## Settings
 
+This table mirrors the `contributes.configuration` entries in [`package.json`](package.json).
+
+<!-- settings:start -->
 | Setting | Default | Description |
 | --- | --- | --- |
-| `caddy.validate.enable` | `true` | Live diagnostics. |
-| `caddy.validate.unknownDirectives` | `true` | Warn about names outside standard Caddy. |
-| `caddy.validate.ignoredDirectives` | `[]` | Plugin directives, options, subdirectives and matchers never reported as unknown. |
-| `caddy.validate.missingFiles` | `true` | Report imported files and certificate files that cannot be found locally (information). |
-| `caddy.validate.placeholders` | `true` | Warn about unknown `{http.request.*}` placeholders. |
-| `caddy.tls.lint.enable` | `true` | Check TLS settings against the Mozilla guidelines. |
-| `caddy.tls.profile` | `intermediate` | Mozilla profile: `intermediate` or `modern`. |
-| `caddy.tls.lint.disabledRules` | `[]` | TLS rule IDs that are never reported. |
-| `caddy.security.lint.enable` | `true` | Report security misconfigurations. |
-| `caddy.security.lint.disabledRules` | `[]` | Security rule IDs that are never reported. |
-| `caddy.certificates.diagnostics` | `true` | Expiry, key match, SAN and chain checks. |
-| `caddy.certificates.expiryWarningDays` | `30` | Days before expiry that `cert-expiring` starts. |
-| `caddy.certificates.allowOutsideWorkspace` | `false` | Read certificate and key files outside the workspace. |
-| `caddy.completion.enable` | `true` | Context-aware completion. |
-| `caddy.certView.codeLens` | `true` | Show **Open in CertView** when CertView is installed. |
-| `caddy.executable` | `caddy` | The binary for the optional Caddy commands. |
-| `caddy.trace.server` | `off` | Language server protocol tracing. |
+| `caddy.validate.enable` | `true` | Enable Caddyfile diagnostics. |
+| `caddy.validate.unknownDirectives` | `true` | Warn about directives, global options, subdirectives and matchers that are not part of standard Caddy. Turn off if you build Caddy with many plugins. |
+| `caddy.validate.ignoredDirectives` | `[]` | Plugin directives, global options, subdirectives and matchers that are never reported as unknown (for example `crowdsec`, `rate_limit`, `cache`). |
+| `caddy.validate.missingFiles` | `true` | Report imported files and certificate files (`tls <cert> <key>`, `ca_root`) that cannot be found next to the Caddyfile or in the workspace (Information). |
+| `caddy.validate.placeholders` | `true` | Warn about `{http.request.*}` placeholders that Caddy does not define (usually typos). |
+| `caddy.tls.lint.enable` | `true` | Check `tls { protocols … ciphers … }`, HSTS `max-age`, `insecure_secrets_log` and `tls_insecure_skip_verify` against the Mozilla profile in `caddy.tls.profile` ([rules](https://github.com/JuanTorchia/gmm-caddy-vscode/blob/main/docs/tls-lint.md)). |
+| `caddy.tls.profile` | `"intermediate"` | Mozilla profile used by the TLS lint. |
+| `caddy.tls.lint.disabledRules` | `[]` | TLS lint rules that are never reported. To silence one line instead, add `# gmm-lint-disable-next-line <rule>` above it. |
+| `caddy.security.lint.enable` | `true` | Report Caddy settings that expose control or credentials: an admin API on a public interface, plaintext `basic_auth` passwords, `tls internal` on public names, on-demand TLS without `ask`, upstreams taken from the Host header ([rules](https://github.com/JuanTorchia/gmm-caddy-vscode/blob/main/docs/security-lint.md)). |
+| `caddy.security.lint.disabledRules` | `[]` | Security lint rules that are never reported. To silence one line instead, add `# gmm-lint-disable-next-line <rule>` above it. |
+| `caddy.certificates.diagnostics` | `true` | Inspect the certificates and keys that `tls <cert> <key>`, `SSLCertificateKeyFile` and `SSLCertificateChainFile` point to: expired or expiring certificates, a key that does not match, `ServerName`/`ServerAlias` entries outside the certificate's SANs, and chains that are out of order or lack the intermediate. Only files inside the workspace are read, and private keys are never shown. |
+| `caddy.certificates.expiryWarningDays` | `30` | Warn when a certificate expires within this many days. |
+| `caddy.certificates.allowOutsideWorkspace` | `false` | Also read certificate and key files outside the workspace folders (for example `/etc/letsencrypt/live/…` on this machine) for hovers and diagnostics. Off by default: such files are skipped silently. |
+| `caddy.completion.enable` | `true` | Enable context-aware completion of directives, global options, subdirectives, matchers and placeholders. |
+| `caddy.certView.codeLens` | `true` | Show an **Open in CertView** CodeLens above `tls <cert> <key>` and `ca_root` when the [CertView](https://marketplace.visualstudio.com/items?itemName=gmm.certview) extension is installed. |
+| `caddy.executable` | `"caddy"` | The `caddy` binary used by **Caddy: Check with caddy adapt**, **Caddy: Show Adapted JSON** and **Caddy: Hash Password for basic_auth**. Only read from user settings, never from a workspace. Editing, linting and formatting never need it. |
+| `caddy.trace.server` | `"off"` | Controls LSP message tracing. Set to `messages` or `verbose` to debug language server communication. |
+<!-- settings:end -->
+
+## FAQ and troubleshooting
+
+**Why is a plugin directive reported as unknown?** Add the directive, option,
+subdirective or matcher to `caddy.validate.ignoredDirectives`. The extension ships
+the standard Caddy catalog; custom builds can add arbitrary modules.
+
+**Why does an imported file still show as plain text?** Open the root Caddyfile in
+the same workspace so the extension can discover its `import` statements. You can
+also choose **Caddyfile** in the language picker or add a `files.associations` rule.
+
+**Why are certificate paths not inspected?** Files outside the workspace are skipped
+by default. Set `caddy.certificates.allowOutsideWorkspace` only if you trust the
+workspace and want local production paths inspected.
+
+**Why do the Caddy commands fail while editing still works?** Validation, completion
+and formatting use the bundled language server. The optional commands require a
+local Caddy binary; set `caddy.executable` in user settings and check the **Caddyfile**
+output channel.
+
+**How do I report a false positive?** Open the smallest sanitized Caddyfile that
+reproduces it, note the extension, VS Code, Caddy and operating-system versions, and
+use the [bug form](https://github.com/JuanTorchia/gmm-caddy-vscode/issues/new?template=bug_report.yml).
+For setup help, use [Discussions](https://github.com/JuanTorchia/gmm-caddy-vscode/discussions/categories/q-a).
 
 ## Privacy
 
@@ -178,6 +226,10 @@ scripts/check-with-caddy.sh       # check the corpus with caddy adapt and caddy 
 ```
 
 See [docs/development.md](docs/development.md), [docs/architecture.md](docs/architecture.md), [docs/tls-lint.md](docs/tls-lint.md), [docs/security-lint.md](docs/security-lint.md), [docs/certificates.md](docs/certificates.md) and [docs/competitive.md](docs/competitive.md).
+
+Read [CONTRIBUTING.md](CONTRIBUTING.md), the [Code of Conduct](CODE_OF_CONDUCT.md),
+the [Security Policy](SECURITY.md), the [Changelog](CHANGELOG.md) and
+[Support guidance](SUPPORT.md) before contributing or reporting sensitive problems.
 
 Need help with this in your team's workflow? [See how to work with GMM](https://gmmhub.net/work-with-gmm?utm_source=extension-readme&utm_medium=listing&utm_campaign=listing-links-202612&utm_content=caddy-vscode-work).
 

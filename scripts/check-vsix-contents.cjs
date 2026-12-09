@@ -20,11 +20,13 @@ const allowedEntries = [
   'snippets/',
   'client/out/extension.js',
   'server/out/server.js',
+  'examples/',
 ];
 
-// Ceilings set from the clean package (10 files, ~1.5 MiB unpacked). Raising
+// Ceilings set from the clean package plus the reviewed public examples
+// (16 files, ~1.5 MiB unpacked). Raising
 // either one must be a deliberate change in the same PR that grows the package.
-const maxFileCount = 10;
+const maxFileCount = 16;
 const maxTotalBytes = 2 * 1024 * 1024;
 
 // Keep this list intentionally conservative. If a file matches one of these

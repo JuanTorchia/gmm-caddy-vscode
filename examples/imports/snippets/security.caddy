@@ -1,0 +1,8 @@
+# Ctrl/Cmd+click `security` in the main Caddyfile to navigate here.
+(security) {
+	header {
+		Strict-Transport-Security "max-age=63072000; includeSubDomains"
+		X-Content-Type-Options nosniff
+		Referrer-Policy no-referrer
+	}
+}
