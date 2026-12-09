@@ -9,7 +9,11 @@ const start = '<!-- settings:start -->';
 const end = '<!-- settings:end -->';
 
 const value = (input) => `\`${JSON.stringify(input)}\``;
-const cell = (input) => String(input).replace(/\|/g, '\\|').replace(/\r?\n/g, ' ');
+const cell = (input) => String(input)
+  .replace(/&/g, '&amp;')
+  .replace(/\\/g, '&#92;')
+  .replace(/\|/g, '&#124;')
+  .replace(/\r?\n/g, ' ');
 const rows = Object.entries(properties).map(([name, definition]) =>
   `| \`${name}\` | ${value(definition.default)} | ${cell(definition.markdownDescription ?? definition.description ?? '')} |`
 );
