@@ -1,0 +1,6 @@
+# Add your own PEM files under certs/ to see expiry, SAN, key-match and chain checks.
+# Do not commit a production private key.
+internal.example {
+	tls certs/site.pem certs/site.key # EXPECT: missing-certificate missing-certificate
+	reverse_proxy 192.0.2.30:8443
+}

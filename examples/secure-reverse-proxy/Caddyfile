@@ -1,0 +1,19 @@
+# A production-shaped reverse proxy with conservative defaults.
+app.example {
+	encode zstd gzip
+
+	@api path /api/*
+	handle @api {
+		reverse_proxy 192.0.2.10:8080 {
+			health_uri /healthz
+			health_interval 30s
+		}
+	}
+
+	header {
+		Strict-Transport-Security "max-age=63072000; includeSubDomains; preload"
+		X-Content-Type-Options nosniff
+	}
+
+	file_server
+}

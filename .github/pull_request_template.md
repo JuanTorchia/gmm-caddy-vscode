@@ -16,6 +16,7 @@ Describe what changed and why.
 - [ ] `npm run lint`
 - [ ] `npm run compile`
 - [ ] `npm run test:unit`
+- [ ] Examples still have the diagnostics documented in their `EXPECT` comments
 - [ ] `npm run demo:gifs`, if README or Marketplace demos changed
 - [ ] Manual VS Code extension test, if UI behavior changed
 
@@ -31,3 +32,4 @@ Describe what changed and why.
 - [ ] User-facing diagnostics or completion text is actionable.
 - [ ] Behavior is checked against `caddy adapt` (scripts/check-with-caddy.sh) when relevant.
 - [ ] Demo GIFs/screenshots are updated, or this PR does not affect visual behavior.
+- [ ] Documentation links and install links touched by this PR return successfully.
