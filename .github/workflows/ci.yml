@@ -62,9 +62,17 @@ jobs:
       - name: Build bundles
         run: npm run build
 
-      - name: Integration tests (Linux)
+      - name: Integration tests (minimum supported VS Code)
         if: matrix.os == 'ubuntu-latest'
         run: xvfb-run -a npm run test:integration
+        env:
+          VSCODE_VERSION: '1.110.0'
+
+      - name: Integration tests (latest VS Code)
+        if: matrix.os == 'ubuntu-latest'
+        run: xvfb-run -a npm run test:integration
+        env:
+          VSCODE_VERSION: stable
 
       - name: Package extension (dry-run)
         run: npx vsce package --no-dependencies

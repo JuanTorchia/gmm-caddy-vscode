@@ -50,6 +50,7 @@ async function main() {
       extensionDevelopmentPath,
       extensionTestsPath,
       launchArgs,
+      version: process.env.VSCODE_VERSION || 'stable',
       extensionTestsEnv: demo ? { CADDY_DEMO_CAPTURE: '1', CADDY_DEMO_WORKSPACE: workspace } : {},
     });
   } catch (err) {

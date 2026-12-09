@@ -4,6 +4,17 @@ All notable changes to this extension are documented here. The format follows [K
 
 ## [Unreleased]
 
+## [0.1.2] - 2026-12-09
+
+### Fixed
+
+- Keep certificate diagnostics, hovers and CodeLens compatible with the Node 22 runtime in the minimum supported VS Code instead of crashing and repeatedly restarting the language server.
+
+### Changed
+
+- Run extension integration tests against both VS Code 1.110.0 and the latest stable release.
+- Guard parsing and validation of Caddyfiles longer than 5,000 lines with a one-second performance regression test.
+
 ## [0.1.1] - 2026-12-06
 
 ### Fixed
@@ -27,6 +38,7 @@ All notable changes to this extension are documented here. The format follows [K
 - Optional commands that use an installed Caddy: check with `caddy adapt --validate`, show the adapted JSON, hash a password for `basic_auth`.
 - Snippets for common sites, matchers, snippets, redirects, basic auth and headers.
 
-[Unreleased]: https://github.com/JuanTorchia/gmm-caddy-vscode/compare/v0.1.1...HEAD
+[Unreleased]: https://github.com/JuanTorchia/gmm-caddy-vscode/compare/v0.1.2...HEAD
+[0.1.2]: https://github.com/JuanTorchia/gmm-caddy-vscode/compare/v0.1.1...v0.1.2
 [0.1.1]: https://github.com/JuanTorchia/gmm-caddy-vscode/compare/v0.1.0...v0.1.1
 [0.1.0]: https://github.com/JuanTorchia/gmm-caddy-vscode/releases/tag/v0.1.0
