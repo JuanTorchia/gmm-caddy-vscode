@@ -6,7 +6,7 @@ const MAX_MATCHES = 500;
 const MAX_ANCESTORS = 6;
 const GLOB_CHARS = /[*?[]/;
 /** `Caddyfile`, `Caddyfile.prod`, `site.Caddyfile`, `snippets.caddy`, … */
-const CONFIG_FILE = /caddyfile|\.caddy$/i;
+const CONFIG_FILE = /(caddyfile[^/\\]*|\.caddy)$/i;
 
 /** Converts a `file:` URI to a path, or undefined for other schemes. */
 export function uriToPath(uri: string): string | undefined {
