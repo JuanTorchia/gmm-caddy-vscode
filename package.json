@@ -2,7 +2,7 @@
   "name": "gmm-caddy-vscode",
   "displayName": "Caddyfile (GMM)",
   "description": "Caddyfile support with a real language server: directives, global options and matchers checked by where they are, hover docs from caddyserver.com, completion with placeholders, import navigation, a formatter consistent with caddy fmt that never drops lines, TLS and security lint, and CertView integration.",
-  "version": "0.1.4",
+  "version": "0.2.0",
   "publisher": "gmm",
   "author": {
     "name": "Juan Torchia"
@@ -230,6 +230,11 @@
           "scope": "machine",
           "markdownDescription": "The `caddy` binary used by **Caddy: Check with caddy adapt**, **Caddy: Show Adapted JSON** and **Caddy: Hash Password for basic_auth**. Only read from user settings, never from a workspace. Editing, linting and formatting never need it."
         },
+        "caddy.ratingPrompt.enabled": {
+          "type": "boolean",
+          "default": true,
+          "markdownDescription": "Occasionally ask for a rating or a GitHub star, at most twice and only after the extension has validated your Caddyfiles on several days. Nothing is sent anywhere; a browser opens only when you choose an action."
+        },
         "caddy.trace.server": {
           "type": "string",
           "default": "off",
@@ -262,6 +267,10 @@
       {
         "command": "caddy.openInCertView",
         "title": "Caddy: Open Certificate in CertView"
+      },
+      {
+        "command": "caddy.starOrReportIssue",
+        "title": "Caddyfile (GMM): Star on GitHub / Report an Issue"
       }
     ],
     "menus": {
