@@ -1,16 +1,17 @@
 import * as path from 'path';
-import { commands, ExtensionContext, window } from 'vscode';
+import { commands, DiagnosticSeverity, ExtensionContext, window } from 'vscode';
 import { LanguageClient, LanguageClientOptions, ServerOptions, TransportKind } from 'vscode-languageclient/node';
 import { registerCaddyCommands } from './caddyCommands';
 import { registerCaddyDetection } from './caddyDetectionController';
 import { filterCertViewLenses, isCertViewInstalled, OPEN_IN_CERTVIEW_COMMAND, openInCertView } from './certView';
 import { restartLanguageServer, startLanguageServer } from './languageServerLifecycle';
 import { createStartOnce, startWhenCaddyfileAppears } from './lazyLanguageServer';
+import { createRatingPrompt, registerStarOrReportCommand, SuccessfulUseListener } from './ratingPromptController';
 
 let client: LanguageClient | undefined;
 
 export function activate(context: ExtensionContext): void {
-  const lsClient = createLanguageClient(context);
+  const lsClient = createLanguageClient(context, createRatingPrompt(context));
   client = lsClient;
   const server = createStartOnce(() => startLanguageServer(lsClient, { showErrorMessage: window.showErrorMessage }));
 
@@ -28,6 +29,7 @@ export function activate(context: ExtensionContext): void {
     commands.registerCommand(OPEN_IN_CERTVIEW_COMMAND, openInCertView)
   );
   registerCaddyCommands(context);
+  registerStarOrReportCommand(context);
   void registerCaddyDetection(context);
   startWhenCaddyfileAppears(context, () => void server.start());
 }
@@ -36,7 +38,7 @@ export function deactivate(): Thenable<void> | undefined {
   return client?.stop();
 }
 
-function createLanguageClient(context: ExtensionContext): LanguageClient {
+function createLanguageClient(context: ExtensionContext, onSuccessfulUse: SuccessfulUseListener): LanguageClient {
   const serverModule = context.asAbsolutePath(path.join('server', 'out', 'server.js'));
   const serverOptions: ServerOptions = {
     run: { module: serverModule, transport: TransportKind.ipc },
@@ -56,6 +58,10 @@ function createLanguageClient(context: ExtensionContext): LanguageClient {
     markdown: { isTrusted: { enabledCommands: [OPEN_IN_CERTVIEW_COMMAND] } },
     traceOutputChannel: window.createOutputChannel('Caddyfile (Trace)', { log: true }),
     middleware: {
+      handleDiagnostics: (uri, diagnostics, next) => {
+        next(uri, diagnostics);
+        if (!diagnostics.some((d) => d.severity === DiagnosticSeverity.Error)) onSuccessfulUse();
+      },
       provideCodeLenses: async (document, token, next) => {
         const lenses = await next(document, token);
         return lenses ? filterCertViewLenses(lenses, isCertViewInstalled()) : lenses;
