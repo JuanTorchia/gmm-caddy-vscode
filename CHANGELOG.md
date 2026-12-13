@@ -4,6 +4,12 @@ All notable changes to this extension are documented here. The format follows [K
 
 ## [Unreleased]
 
+## [0.1.4] - 2026-12-13
+
+### Fixed
+
+- Stop reporting `undefined-snippet` and `undefined-named-route` in a file imported by another Caddyfile when the importer, or a file it imports, defines the snippet or route. The language server now looks for the files that import the open file in the workspace (bounded by file count and size) and follows nested imports instead of giving up after one level.
+
 ## [0.1.3] - 2026-12-09
 
 ### Added
@@ -49,7 +55,8 @@ All notable changes to this extension are documented here. The format follows [K
 - Optional commands that use an installed Caddy: check with `caddy adapt --validate`, show the adapted JSON, hash a password for `basic_auth`.
 - Snippets for common sites, matchers, snippets, redirects, basic auth and headers.
 
-[Unreleased]: https://github.com/JuanTorchia/gmm-caddy-vscode/compare/v0.1.3...HEAD
+[Unreleased]: https://github.com/JuanTorchia/gmm-caddy-vscode/compare/v0.1.4...HEAD
+[0.1.4]: https://github.com/JuanTorchia/gmm-caddy-vscode/compare/v0.1.3...v0.1.4
 [0.1.3]: https://github.com/JuanTorchia/gmm-caddy-vscode/compare/v0.1.2...v0.1.3
 [0.1.2]: https://github.com/JuanTorchia/gmm-caddy-vscode/compare/v0.1.1...v0.1.2
 [0.1.1]: https://github.com/JuanTorchia/gmm-caddy-vscode/compare/v0.1.0...v0.1.1

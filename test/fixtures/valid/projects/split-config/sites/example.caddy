@@ -1,0 +1,4 @@
+example.com {
+	import common
+	respond "Hello"
+}
