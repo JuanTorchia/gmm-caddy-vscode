@@ -51,7 +51,7 @@
       "patterns": [{ "include": "#block-body" }]
     },
     "site": {
-      "begin": "^([^\\s#{}(&][^{#]*?)\\s*(\\{)\\s*(?=$|#)",
+      "begin": "^((?:\\{\\$[^\\s{}]*\\}|[^\\s#{}(&])(?:\\{\\$[^\\s{}]*\\}|[^{#])*?)\\s*(\\{)\\s*(?=$|#)",
       "beginCaptures": {
         "1": { "name": "entity.name.section.site.caddyfile", "patterns": [{ "include": "#placeholder" }] },
         "2": { "name": "punctuation.section.block.begin.caddyfile" }
@@ -83,17 +83,19 @@
     },
     "name": {
       "patterns": [
-        { "match": "^@[^\\s{}]*$", "name": "entity.name.tag.matcher.caddyfile" },
-        { "match": "^[A-Za-z_][\\w-]*$", "name": "keyword.other.directive.caddyfile" },
+        { "match": "(?<!\\S)@[^\\s{}]*(?!\\S)", "name": "entity.name.tag.matcher.caddyfile" },
+        { "match": "(?<!\\S)[A-Za-z_][\\w-]*(?!\\S)", "name": "keyword.other.directive.caddyfile" },
         { "include": "#arguments" }
       ]
     },
     "matcher-definition": {
-      "match": "^\\s*(@[^\\s{}#]*)\\s+(?:([a-z_]+)\\b)?",
-      "captures": {
+      "begin": "^\\s*(@[^\\s{}#]*)\\s+(?:([a-z_]+)\\b)?",
+      "beginCaptures": {
         "1": { "name": "entity.name.tag.matcher.caddyfile" },
         "2": { "name": "support.function.matcher.caddyfile" }
-      }
+      },
+      "end": "(?=$|\\{\\s*(?:$|#)|\\})",
+      "patterns": [{ "include": "#arguments" }]
     },
     "import": {
       "match": "^\\s*(import)\\s+([^\\s#]+)",

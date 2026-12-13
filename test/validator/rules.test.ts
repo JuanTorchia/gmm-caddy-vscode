@@ -26,6 +26,10 @@ describe('structure', () => {
     expect(lintCodes('a.example.com {\n}\nb.example.com\n')).toEqual(['site-address']);
   });
 
+  it('accepts environment placeholders in site addresses and matcher definitions', () => {
+    expect(lintCodes('{$DOMAIN:localhost}, {$ALT}:443 {\n\t@host host {$DOMAIN}\n\t@cel expression `{path}.startsWith("/a")`\n\treverse_proxy @host app:80\n\trespond @cel 200\n}\n')).toEqual([]);
+  });
+
   it('reports duplicate site addresses, unless bind separates them', () => {
     const diagnostics = lint('example.com {\n}\nwww.example.com, example.com {\n}\n');
     expect(describe_(diagnostics)).toEqual(['3:18 [duplicate-site-address] Ambiguous site definition: "example.com" is already the address of the site on line 1.']);

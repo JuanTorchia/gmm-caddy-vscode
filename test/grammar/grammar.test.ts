@@ -1,5 +1,6 @@
 import * as fs from 'fs';
 import * as path from 'path';
+import { tokenize, type Token } from '../helpers/tokenize';
 
 const ROOT = path.resolve(__dirname, '../..');
 const grammar = JSON.parse(fs.readFileSync(path.join(ROOT, 'syntaxes/caddyfile.tmLanguage.json'), 'utf8'));
@@ -62,7 +63,7 @@ describe('TextMate grammar', () => {
     expect(new RegExp(repository['named-route'].begin).exec('&(api) {')![2]).toBe('api');
     expect(new RegExp(repository['global-options'].begin).test('{')).toBe(true);
     expect(new RegExp(repository.statement.begin).exec('\treverse_proxy app:8080')![1]).toBe('reverse_proxy');
-    expect(new RegExp(repository['matcher-definition'].match).exec('\t@api path /api/*')!.slice(1, 3)).toEqual(['@api', 'path']);
+    expect(new RegExp(repository['matcher-definition'].begin).exec('\t@api path /api/*')!.slice(1, 3)).toEqual(['@api', 'path']);
     const placeholder = new RegExp(repository.placeholder.patterns[1].match);
     expect(placeholder.exec('respond {http.request.header.X-Id}')![0]).toBe('{http.request.header.X-Id}');
     expect(placeholder.test('\\{escaped}')).toBe(false);
@@ -83,5 +84,49 @@ describe('file detection', () => {
 
   it('uses tabs like caddy fmt', () => {
     expect(manifest.contributes.configurationDefaults['[caddyfile]']['editor.insertSpaces']).toBe(false);
+  });
+});
+
+describe('tokenized highlighting', () => {
+  const scopeOf = (line: Token[], text: string): string[] => line.find((token) => token.text === text)!.scopes;
+  const SITE = 'meta.block.site.caddyfile';
+  const BLOCK_END = 'punctuation.section.block.end.caddyfile';
+
+  it('keeps a placeholder in a matcher definition from closing the site block', async () => {
+    const lines = await tokenize('example.com {\n\t@host host {$DOMAIN}\n\treverse_proxy @host app:80\n}\n');
+    expect(scopeOf(lines[1], '{$DOMAIN}')).toEqual(['source.caddyfile', SITE, 'variable.other.environment.caddyfile']);
+    expect(scopeOf(lines[2], 'reverse_proxy')).toEqual(['source.caddyfile', SITE, 'keyword.other.directive.caddyfile']);
+    expect(scopeOf(lines[3], '}')).toEqual(['source.caddyfile', SITE, BLOCK_END]);
+  });
+
+  it('keeps placeholders inside expression and quoted matcher arguments', async () => {
+    const lines = await tokenize('example.com {\n\t@cel expression `{path}.startsWith("/a")`\n\t@hdr header X-A "}"\n\trespond hi\n}\n');
+    expect(scopeOf(lines[1], '{path}')).toContain('variable.other.placeholder.caddyfile');
+    expect(scopeOf(lines[2], '}')).toContain('string.quoted.double.caddyfile');
+    expect(scopeOf(lines[3], 'respond')).toEqual(['source.caddyfile', SITE, 'keyword.other.directive.caddyfile']);
+    expect(scopeOf(lines[4], '}')).toEqual(['source.caddyfile', SITE, BLOCK_END]);
+  });
+
+  it('recognizes environment placeholders as site addresses', async () => {
+    const lines = await tokenize('{$DOMAIN:localhost}, {$ALT}:443 {\n\trespond hi\n}\n');
+    expect(scopeOf(lines[0], '{$DOMAIN:localhost}')).toEqual([
+      'source.caddyfile',
+      SITE,
+      'entity.name.section.site.caddyfile',
+      'variable.other.environment.caddyfile',
+    ]);
+    expect(scopeOf(lines[0], '{')).toEqual(['source.caddyfile', SITE, 'punctuation.section.block.begin.caddyfile']);
+    expect(scopeOf(lines[2], '}')).toEqual(['source.caddyfile', SITE, BLOCK_END]);
+  });
+
+  it('still opens the global options block with a bare brace', async () => {
+    const lines = await tokenize('{\n\temail a@b.c\n}\n');
+    expect(scopeOf(lines[0], '{')).toContain('meta.block.global-options.caddyfile');
+  });
+
+  it('highlights the directive that opens a nested block', async () => {
+    const lines = await tokenize('example.com {\n\thandle @api {\n\t\trespond hi\n\t}\n}\n');
+    expect(scopeOf(lines[1], 'handle')).toContain('keyword.other.directive.caddyfile');
+    expect(scopeOf(lines[1], '@api')).toContain('entity.name.tag.matcher.caddyfile');
   });
 });
