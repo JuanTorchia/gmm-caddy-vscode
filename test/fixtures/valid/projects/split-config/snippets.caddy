@@ -1,0 +1,4 @@
+(common) {
+	encode zstd gzip
+	header -Server
+}

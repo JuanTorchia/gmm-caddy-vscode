@@ -5,6 +5,8 @@ import { fileURLToPath } from 'url';
 const MAX_MATCHES = 500;
 const MAX_ANCESTORS = 6;
 const GLOB_CHARS = /[*?[]/;
+/** `Caddyfile`, `Caddyfile.prod`, `site.Caddyfile`, `snippets.caddy`, … */
+const CONFIG_FILE = /caddyfile|\.caddy$/i;
 
 /** Converts a `file:` URI to a path, or undefined for other schemes. */
 export function uriToPath(uri: string): string | undefined {
@@ -51,7 +53,7 @@ export const nodeFileSystem: FileSystem = {
  */
 export class PathResolver {
   constructor(
-    private readonly documentPath: string,
+    readonly documentPath: string,
     readonly workspaceRoots: readonly string[],
     private readonly fileSystem: FileSystem = nodeFileSystem
   ) {}
@@ -63,6 +65,29 @@ export class PathResolver {
       if (matches.length > 0) return matches;
     }
     return [];
+  }
+
+  /** A resolver for another file of the same workspace, e.g. a file this one imports. */
+  forFile(documentPath: string): PathResolver {
+    return new PathResolver(documentPath, this.workspaceRoots, this.fileSystem);
+  }
+
+  /** Every Caddy config file under the workspace folders, bounded by `limit`. */
+  workspaceConfigFiles(limit: number): string[] {
+    const files: string[] = [];
+    const queue = [...this.workspaceRoots];
+    let visited = 0;
+    while (queue.length > 0 && visited < limit && files.length < limit) {
+      const dir = queue.shift()!;
+      for (const entry of this.fileSystem.list(dir).sort()) {
+        if (++visited > limit) break;
+        if (entry.startsWith('.') || entry === 'node_modules') continue;
+        const child = path.join(dir, entry);
+        if (CONFIG_FILE.test(entry) && this.fileSystem.isFile(child)) files.push(child);
+        else if (this.fileSystem.isDirectory(child)) queue.push(child);
+      }
+    }
+    return files;
   }
 
   /** The directory of the document: the base of its relative `import` paths. */

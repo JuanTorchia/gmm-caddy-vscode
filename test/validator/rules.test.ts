@@ -212,6 +212,34 @@ describe('imports and named routes', () => {
     expect(codes(lint('import missing.caddy\n', { missingFiles: false }, path.join(dir, 'Caddyfile'), undefined, [dir]))).toEqual([]);
   });
 
+  it('resolves snippets defined by the files that import this one', () => {
+    const siteFile = path.join(dir, 'sites', 'a.caddy');
+    expect(codes(lint(fs.readFileSync(siteFile, 'utf8'), {}, siteFile, undefined, [dir]))).toEqual(['undefined-snippet']);
+    fs.writeFileSync(path.join(dir, 'Caddyfile'), 'import snippets.caddy\nimport sites/*\n');
+    try {
+      expect(codes(lint(fs.readFileSync(siteFile, 'utf8'), {}, siteFile, undefined, [dir]))).toEqual([]);
+      expect(codes(lint('b.example.com {\n\timport securty\n\tinvoke api\n}\n', {}, siteFile, undefined, [dir]))).toEqual(['undefined-snippet']);
+    } finally {
+      fs.rmSync(path.join(dir, 'Caddyfile'));
+    }
+  });
+
+  it('follows importers up the chain', () => {
+    const nested = path.join(dir, 'sites', 'nested');
+    fs.mkdirSync(nested);
+    fs.writeFileSync(path.join(dir, 'Caddyfile'), 'import snippets.caddy\nimport sites/hub.caddy\n');
+    fs.writeFileSync(path.join(dir, 'sites', 'hub.caddy'), 'import nested/*.caddy\n');
+    const leaf = path.join(nested, 'leaf.caddy');
+    fs.writeFileSync(leaf, 'c.example.com {\n\timport security\n}\n');
+    try {
+      expect(codes(lint(fs.readFileSync(leaf, 'utf8'), {}, leaf, undefined, [dir]))).toEqual([]);
+    } finally {
+      fs.rmSync(path.join(dir, 'Caddyfile'));
+      fs.rmSync(path.join(dir, 'sites', 'hub.caddy'));
+      fs.rmSync(nested, { recursive: true });
+    }
+  });
+
   it('stays silent when an import cannot be read', () => {
     expect(lintIn('import missing.caddy\nexample.com {\n\timport security\n}\n')).toEqual(['missing-import']);
   });

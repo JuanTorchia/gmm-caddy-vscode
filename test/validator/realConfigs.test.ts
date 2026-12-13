@@ -48,6 +48,14 @@ const OPT_IN: Record<string, string[]> = {
   'valid/projects/authelia-suite.Caddyfile': ['tls-insecure-skip-verify'],
 };
 
+describe('a config split across imported files produces no diagnostics', () => {
+  // Caddyfile imports snippets.caddy and sites/*; sites/example.caddy uses the snippet of snippets.caddy.
+  const files = ['Caddyfile', 'snippets.caddy', 'sites/example.caddy'].map((file) => `valid/projects/split-config/${file}`);
+  it.each(files)('%s', (fixture) => {
+    expect(describe_(lintFixture(fixture))).toEqual([]);
+  });
+});
+
 describe('TLS and security lints on the real-world corpus', () => {
   it.each(VALID)('%s', (fixture) => {
     expect(codes(lintFixture(fixture, { missingFiles: false }))).toEqual(OPT_IN[fixture] ?? []);
