@@ -4,6 +4,7 @@
 [![Version](https://img.shields.io/visual-studio-marketplace/v/gmm.gmm-caddy-vscode?label=VS%20Code%20Marketplace)](https://marketplace.visualstudio.com/items?itemName=gmm.gmm-caddy-vscode)
 [![Installs](https://img.shields.io/visual-studio-marketplace/i/gmm.gmm-caddy-vscode?label=Installs)](https://marketplace.visualstudio.com/items?itemName=gmm.gmm-caddy-vscode)
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
+[![Star on GitHub](https://img.shields.io/github/stars/JuanTorchia/gmm-caddy-vscode?style=social&label=Star%20on%20GitHub)](https://github.com/JuanTorchia/gmm-caddy-vscode)
 
 **Caddyfile support with a real language server.** Catch what `caddy adapt` would tell you — a global option inside a site, `tls` inside a `handle` block, a matcher you never defined, an unknown subdirective, an unclosed brace — while you type, with the caddyserver.com documentation one hover away. No Caddy binary needed.
 
@@ -22,13 +23,31 @@ Built and maintained by [Juan Torchia](https://github.com/JuanTorchia) as part o
 - [JetBrains Marketplace](https://plugins.jetbrains.com/plugin/37054-caddyfile-gmm-) — the sibling plugin for IntelliJ IDEA, WebStorm, GoLand, PyCharm and other supported JetBrains IDEs.
 - [GMM product page](https://gmmhub.net/products/caddyfile-vscode) — overview, support and all editor links.
 
+Open source on [GitHub](https://github.com/JuanTorchia/gmm-caddy-vscode). If it helps you, [a star](https://github.com/JuanTorchia/gmm-caddy-vscode) helps others find it. Bugs and ideas go to [issues](https://github.com/JuanTorchia/gmm-caddy-vscode/issues); the command **Caddyfile (GMM): Star on GitHub / Report an Issue** gets you there from the editor.
+
 Requires VS Code **1.110.0 or newer** (or a compatible Open VSX editor). For JetBrains IDEs, use the sibling plugin and its compatibility table.
 
 ## Why another Caddyfile extension
 
 Most Caddyfile extensions highlight syntax and, at best, shell out to `caddy fmt`. This one ships a language server with a catalog generated from two pinned sources: the official docs (every directive page, the global options, the request matchers and placeholders of caddyserver.com) and the Caddy source of the release it targets (which directives are HTTP handlers that may go inside `route`/`handle`, every subdirective the Caddyfile parsers accept, the HTTP placeholders). It uses that catalog to validate, complete and document your Caddyfile, and it formats like `caddy fmt` without the binary.
 
-It was checked against **400+ Caddyfiles that `caddy adapt` accepts** — Caddy's own adapter tests, every complete example in the Caddy docs, and the Caddyfiles of Hoppscotch, Authelia, authentik, caddyserver.com and Pi-hole — so that **valid Caddyfiles produce zero diagnostics**. See [how it compares](docs/competitive.md).
+It was checked against **400+ Caddyfiles that `caddy adapt` accepts** — Caddy's own adapter tests, every complete example in the Caddy docs, and the Caddyfiles of Hoppscotch, Authelia, authentik, caddyserver.com and Pi-hole — so that **valid Caddyfiles produce zero diagnostics**.
+
+### How it compares
+
+As of December 2026, from each project's repository and its VS Code Marketplace and Open VSX pages. A longer survey, including JetBrains plugins and other forks, is in [docs/competitive.md](docs/competitive.md).
+
+| | Caddyfile (GMM) | [Caddyfile Support](https://marketplace.visualstudio.com/items?itemName=matthewpi.caddyfile-support) ([caddyserver/vscode-caddyfile](https://github.com/caddyserver/vscode-caddyfile)) | [Caddyfile Syntax](https://marketplace.visualstudio.com/items?itemName=zamerick.vscode-caddyfile-syntax) ([Zamerick/vscode-caddyfile-syntax](https://github.com/Zamerick/vscode-caddyfile-syntax)) |
+| --- | --- | --- | --- |
+| Project | Independent, MIT | The Caddy project's official extension, MIT | Independent; the grammar Caddyfile Support started from |
+| Latest release | 0.2.0, December 2026 | 0.4.0, February 2024 (latest commit September 2025) | 1.0.4, August 2019 (repository archived) |
+| Available on | VS Code Marketplace, Open VSX | VS Code Marketplace, Open VSX | VS Code Marketplace |
+| Syntax highlighting | Yes | Yes, plus `*.caddyfiletest` files and Caddyfile blocks in Markdown | Yes |
+| Formatting | Built in, matches `caddy fmt`, no binary needed | Runs `caddy fmt` (needs the `caddy` binary) | — |
+| Completion and hover docs | Directives, global options, subdirectives, matchers, placeholders, your snippets and `@matchers` | Completion of global options; hover for global options and directives | — |
+| Diagnostics | Structure, placement, unknown names, matchers, snippets, imports, placeholders | A second global options block | — |
+| TLS and security lint | Yes | — | — |
+| Import and snippet navigation | Yes | — | — |
 
 ## Features
 
@@ -182,6 +201,7 @@ This table mirrors the `contributes.configuration` entries in [`package.json`](p
 | `caddy.completion.enable` | `true` | Enable context-aware completion of directives, global options, subdirectives, matchers and placeholders. |
 | `caddy.certView.codeLens` | `true` | Show an **Open in CertView** CodeLens above `tls <cert> <key>` and `ca_root` when the [CertView](https://marketplace.visualstudio.com/items?itemName=gmm.certview) extension is installed. |
 | `caddy.executable` | `"caddy"` | The `caddy` binary used by **Caddy: Check with caddy adapt**, **Caddy: Show Adapted JSON** and **Caddy: Hash Password for basic_auth**. Only read from user settings, never from a workspace. Editing, linting and formatting never need it. |
+| `caddy.ratingPrompt.enabled` | `true` | Occasionally ask for a rating or a GitHub star, at most twice and only after the extension has validated your Caddyfiles on several days. Nothing is sent anywhere; a browser opens only when you choose an action. |
 | `caddy.trace.server` | `"off"` | Controls LSP message tracing. Set to `messages` or `verbose` to debug language server communication. |
 <!-- settings:end -->
 

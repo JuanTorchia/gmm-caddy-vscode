@@ -4,6 +4,17 @@ All notable changes to this extension are documented here. The format follows [K
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-13
+
+### Added
+
+- Add the command **Caddyfile (GMM): Star on GitHub / Report an Issue**, which opens the repository, a new issue or GitHub Discussions.
+- Occasionally ask for a rating or a GitHub star, at most twice: never in the first session, and only after Caddyfiles validated without errors on 5 different days over at least 14 days. **Later** waits 30 days; **Don't ask again** stops it, and `caddy.ratingPrompt.enabled` turns it off. Outside Microsoft VS Code, **Rate** opens the Open VSX reviews. Nothing is sent anywhere; a browser opens only when you choose an action.
+
+### Changed
+
+- Compare the extension with the official Caddyfile Support extension and Caddyfile Syntax in the README.
+
 ## [0.1.4] - 2026-12-13
 
 ### Fixed
@@ -55,7 +66,8 @@ All notable changes to this extension are documented here. The format follows [K
 - Optional commands that use an installed Caddy: check with `caddy adapt --validate`, show the adapted JSON, hash a password for `basic_auth`.
 - Snippets for common sites, matchers, snippets, redirects, basic auth and headers.
 
-[Unreleased]: https://github.com/JuanTorchia/gmm-caddy-vscode/compare/v0.1.4...HEAD
+[Unreleased]: https://github.com/JuanTorchia/gmm-caddy-vscode/compare/v0.2.0...HEAD
+[0.2.0]: https://github.com/JuanTorchia/gmm-caddy-vscode/compare/v0.1.4...v0.2.0
 [0.1.4]: https://github.com/JuanTorchia/gmm-caddy-vscode/compare/v0.1.3...v0.1.4
 [0.1.3]: https://github.com/JuanTorchia/gmm-caddy-vscode/compare/v0.1.2...v0.1.3
 [0.1.2]: https://github.com/JuanTorchia/gmm-caddy-vscode/compare/v0.1.1...v0.1.2
