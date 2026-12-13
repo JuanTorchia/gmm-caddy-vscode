@@ -85,6 +85,17 @@ describe('parser', () => {
     expect(doc.statements[0].block).toBeUndefined();
   });
 
+  it('keeps environment placeholders in matchers and site addresses out of the block structure', () => {
+    const doc = parseCaddyfile(
+      '{$DOMAIN:localhost} {\n\t@host host {$DOMAIN}\n\t@cel expression `{path}.startsWith("/a")`\n\trespond @host 200\n}\nexample.com {\n}\n',
+      'u'
+    );
+    expect(doc.errors).toEqual([]);
+    expect(doc.statements.map(nameOf)).toEqual(['{$DOMAIN:localhost}', 'example.com']);
+    expect(doc.statements[0].block!.statements.map(nameOf)).toEqual(['@host', '@cel', 'respond']);
+    expect(doc.statements[0].block!.close!.range.start.line).toBe(4);
+  });
+
   it('finds the statement and block around a position', () => {
     const doc = parseCaddyfile('example.com {\n\thandle {\n\t\trespond hi\n\t}\n}\n', 'u');
     expect(nameOf(statementAt(doc.statements, 2, 3)!)).toBe('respond');

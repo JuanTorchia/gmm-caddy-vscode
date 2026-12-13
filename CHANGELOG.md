@@ -4,6 +4,14 @@ All notable changes to this extension are documented here. The format follows [K
 
 ## [Unreleased]
 
+## [0.2.1] - 2026-12-13
+
+### Fixed
+
+- Keep the highlighting of a site block intact when a matcher definition uses a placeholder, such as `@host host {$DOMAIN}` or ``@cel expression `{path}.startsWith("/a")` ``: the placeholder's `}` no longer ends the site block, so the directives after it stay highlighted.
+- Highlight site addresses written with environment variables, such as `{$DOMAIN:localhost} {`, as a site block.
+- Highlight the directive name that opens a nested block (for example `handle` in `handle @api {`).
+
 ## [0.2.0] - 2026-12-13
 
 ### Added
