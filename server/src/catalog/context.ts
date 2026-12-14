@@ -113,7 +113,7 @@ export class ContextResolver {
     const name = nameOf(statement);
     if (statement.tokens.length === 0) {
       this.set(statement, { kind: 'global-options' }, top, { kind: 'global' });
-    } else if (name === 'import' && !statement.block) {
+    } else if (name === 'import') {
       this.set(statement, { kind: 'import' }, top);
     } else if (isEnvironmentOnly(statement)) {
       this.set(statement, { kind: 'other' }, top, { kind: 'opaque' });

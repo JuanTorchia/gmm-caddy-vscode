@@ -17,24 +17,28 @@ function filesUnder(relative: string): string[] {
  * - valid/adapt: the Caddyfile half of Caddy's own adapter tests (caddytest/integration/caddyfile_adapt),
  * - valid/docs: every complete Caddyfile example of the caddyserver.com docs,
  * - valid/projects: Caddyfiles shipped by popular projects (Hoppscotch, Authelia, authentik, caddyserver.com, Pi-hole).
- * The linter must stay silent on them. The TLS and security lints report what those files do on
- * purpose (they test or document these settings); `OPT_IN` lists every such finding.
+ * Only the documented deprecation and the TLS and security settings these files test on
+ * purpose may produce diagnostics.
  */
 const VALID = [...filesUnder('valid/adapt'), ...filesUnder('valid/docs'), ...filesUnder('valid/projects')];
 
-describe('real-world Caddyfiles produce no diagnostics', () => {
+const LEGACY_ARGS = 'valid/adapt/import_inside_named_route_args.Caddyfile';
+
+describe('real-world Caddyfiles produce no unexpected diagnostics', () => {
   it('covers the adapter tests, the docs examples and real projects', () => {
     expect(VALID.length).toBeGreaterThan(380);
   });
 
   it.each(VALID)('%s', (fixture) => {
     const quiet = { missingFiles: false, tls: { ...DEFAULT_LINT_OPTIONS.tls, enabled: false }, security: { ...DEFAULT_LINT_OPTIONS.security, enabled: false } };
-    expect(describe_(lintFixture(fixture, quiet))).toEqual([]);
+    const expected = fixture === LEGACY_ARGS ? ['2:11 [deprecated-snippet-argument] {args.0} is deprecated. Use {args[0]} instead.'] : [];
+    expect(describe_(lintFixture(fixture, quiet))).toEqual(expected);
   });
 });
 
-/** Every TLS and security finding in the valid corpus: settings the files use on purpose. */
-const OPT_IN: Record<string, string[]> = {
+/** Every expected finding in the valid corpus with all lints enabled. */
+const EXPECTED: Record<string, string[]> = {
+  [LEGACY_ARGS]: ['deprecated-snippet-argument'],
   'valid/adapt/enable_tls_for_catch_all_site.Caddyfile': ['sec-on-demand-unrestricted'],
   'valid/adapt/reverse_proxy_port_range.Caddyfile': ['sec-proxy-host-placeholder'],
   'valid/adapt/tls_automation_policies_1.Caddyfile': ['sec-on-demand-unrestricted'],
@@ -56,9 +60,9 @@ describe('a config split across imported files produces no diagnostics', () => {
   });
 });
 
-describe('TLS and security lints on the real-world corpus', () => {
+describe('all lints on the real-world corpus', () => {
   it.each(VALID)('%s', (fixture) => {
-    expect(codes(lintFixture(fixture, { missingFiles: false }))).toEqual(OPT_IN[fixture] ?? []);
+    expect(codes(lintFixture(fixture, { missingFiles: false }))).toEqual(EXPECTED[fixture] ?? []);
   });
 });
 

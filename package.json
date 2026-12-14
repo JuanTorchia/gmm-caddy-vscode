@@ -2,7 +2,7 @@
   "name": "gmm-caddy-vscode",
   "displayName": "Caddyfile (GMM)",
   "description": "Caddyfile support with a real language server: directives, global options and matchers checked by where they are, hover docs from caddyserver.com, completion with placeholders, import navigation, a formatter consistent with caddy fmt that never drops lines, TLS and security lint, and CertView integration.",
-  "version": "0.2.1",
+  "version": "0.3.0",
   "publisher": "gmm",
   "author": {
     "name": "Juan Torchia"
@@ -139,7 +139,7 @@
         "caddy.validate.placeholders": {
           "type": "boolean",
           "default": true,
-          "markdownDescription": "Warn about `{http.request.*}` placeholders that Caddy does not define (usually typos)."
+          "markdownDescription": "Warn about unknown `{http.request.*}` placeholders, missing local snippet arguments and deprecated `{args.N}` syntax."
         },
         "caddy.tls.lint.enable": {
           "type": "boolean",

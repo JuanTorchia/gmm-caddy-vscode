@@ -11,6 +11,7 @@ import { missingCertificateRule } from './rules/missingCertificateRule';
 import { placeholderRule } from './rules/placeholderRule';
 import { securityRule } from './rules/securityRule';
 import { LintOptions, Rule } from './rules/shared';
+import { snippetArgumentRule } from './rules/snippetArgumentRule';
 import { structureRule } from './rules/structureRule';
 import { tlsRule } from './rules/tlsRule';
 import { applySuppressions } from './suppression';
@@ -21,6 +22,7 @@ const RULES: readonly Rule[] = [
   matcherRule,
   importRule,
   placeholderRule,
+  snippetArgumentRule,
   missingCertificateRule,
   tlsRule,
   securityRule,
