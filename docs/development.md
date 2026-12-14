@@ -24,7 +24,7 @@ Press F5 in VS Code with the repository open, or package with `npm run package`.
 
 ## Test corpus
 
-Every Caddyfile under `test/fixtures/valid` passes `caddy adapt` of Caddy v2.11.9 and must stay free of diagnostics (`test/validator/realConfigs.test.ts`); the TLS and security findings it does have are listed one by one in that test.
+Every Caddyfile under `test/fixtures/valid` passes `caddy adapt` of Caddy v2.11.9 and is checked for unexpected diagnostics in `test/validator/realConfigs.test.ts`. That test lists the expected TLS, security and deprecated snippet argument warnings individually.
 
 | Fixture | Source |
 | --- | --- |

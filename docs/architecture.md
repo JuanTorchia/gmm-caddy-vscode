@@ -43,6 +43,7 @@ Each documented syntax block becomes a tree: a block lists its subdirectives (`k
 | Unknown or misplaced directives, options and subdirectives; renamed directives | `validation/rules/directiveRule.ts` |
 | Matcher definitions, names, duplicates and undefined references | `validation/rules/matcherRule.ts` |
 | Snippets and named routes (also in imported files), missing imported files | `validation/rules/importRule.ts` |
+| Local snippet arguments and deprecated dot syntax | `validation/rules/snippetArgumentRule.ts` |
 | Unknown `{http.request.*}` placeholders | `validation/rules/placeholderRule.ts` |
 | Missing certificate files (information) | `validation/rules/missingCertificateRule.ts` |
 | Mozilla TLS lint (`tls-*`, see [tls-lint.md](tls-lint.md)) | `validation/rules/tlsRule.ts` |

@@ -4,6 +4,12 @@ All notable changes to this extension are documented here. The format follows [K
 
 ## [Unreleased]
 
+## [0.3.0] - 2026-12-14
+
+### Added
+
+- Warn on each static import that supplies too few arguments for a local snippet. Offer a quick fix to migrate `{args.0}` to `{args[0]}` in the snippet.
+
 ## [0.2.1] - 2026-12-13
 
 ### Fixed

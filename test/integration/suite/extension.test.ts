@@ -64,6 +64,22 @@ suite('caddyfile extension', () => {
     assert.deepStrictEqual(diagnostics.map(codeOf).sort(), ['not-allowed-here', 'syntax', 'undefined-matcher', 'unknown-placeholder']);
   });
 
+  test('marks only the short import and migrates the argument in the snippet', async () => {
+    const doc = await untitled('(greet) {\n\trespond "Hi {args.0} {args[1]}"\n}\nexample.com {\n\timport greet one two\n\timport greet one\n}\n');
+    const diagnostics = await waitFor(() => vscode.languages.getDiagnostics(doc.uri), (d) => d.length >= 2);
+    assert.deepStrictEqual(diagnostics.map(codeOf).sort(), ['deprecated-snippet-argument', 'missing-snippet-argument']);
+    const missing = diagnostics.find((d) => codeOf(d) === 'missing-snippet-argument')!;
+    assert.strictEqual(missing.range.start.line, 5);
+    assert.strictEqual(doc.getText(missing.range), 'greet');
+    const legacy = diagnostics.find((d) => codeOf(d) === 'deprecated-snippet-argument')!;
+    assert.strictEqual(doc.getText(legacy.range), '{args.0}');
+    const actions = await vscode.commands.executeCommand<vscode.CodeAction[]>('vscode.executeCodeActionProvider', doc.uri, legacy.range);
+    const fix = actions.find((action) => action.kind?.value === 'quickfix');
+    assert.ok(fix?.edit);
+    await vscode.workspace.applyEdit(fix.edit);
+    assert.strictEqual(doc.lineAt(1).text, '\trespond "Hi {args[0]} {args[1]}"');
+  });
+
   test('lints TLS settings and fixes the protocols', async () => {
     const doc = await untitled('example.com {\n\ttls {\n\t\tprotocols tls1.0\n\t}\n}\n');
     const [diagnostic] = await waitFor(() => vscode.languages.getDiagnostics(doc.uri), (d) => d.length > 0);

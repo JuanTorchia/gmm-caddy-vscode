@@ -74,11 +74,14 @@ Every feature has a small project you can open locally in [`examples/`](examples
 | Named matchers | Error | `respond @missing 404` with no `@missing` in scope, `@api` defined twice in one block, `@api /path` (a path, not a matcher name), `@api` with no condition |
 | Snippets and named routes | Error / Warning | `invoke api` with no `&(api)`, a snippet or named route defined twice, `import securty` with no such snippet or file |
 | Unknown directive, global option, subdirective or matcher | Warning | `rate_limit`, `file_server { browze }` — they may come from a plugin; list yours in `caddy.validate.ignoredDirectives` |
+| Local snippet arguments | Warning | `import greet hello` when `(greet)` uses `{args[1]}`, or `{args.0}` instead of `{args[0]}` |
 | Unknown `{http.request.*}` placeholder | Warning | `{http.request.hots}` (Caddy silently replaces it with nothing) |
 | Renamed directive | Information | `basicauth` → quick fix to `basic_auth` |
 | Imported file or certificate not found | Information | `import sites/*.caddy` is fine when empty; `import common.caddy` is not |
 
-Snippets and imported files are read the way Caddy reads them: a file that starts with directives is a fragment checked as the body of a site, a block of subdirectives (`header_up`, `lb_policy`, …) is left alone, and `{args[0]}`, `{block}` and `{$ENV}` lines are never reported. Snippets and named routes defined in the files you import are found too.
+Snippets and imported files are read the way Caddy reads them: a file that starts with directives is a fragment checked as the body of a site, a block of subdirectives (`header_up`, `lb_policy`, …) is left alone, and `{args[0]}`, `{block}` and `{$ENV}` lines are skipped during directive validation. Snippets and named routes defined in the files you import are found too.
+
+Each static `import` of a snippet defined earlier in the same file is checked separately. Indexes start at zero. Only the import with too few arguments gets a warning. Use the quick fix on `{args.0}` to replace that occurrence with `{args[0]}` in the snippet. The check skips variadic slices such as `{args[1:]}`, dynamic targets or arguments, and ambiguous definitions.
 
 ### TLS lint against the Mozilla guidelines
 
@@ -189,7 +192,7 @@ This table mirrors the `contributes.configuration` entries in [`package.json`](p
 | `caddy.validate.unknownDirectives` | `true` | Warn about directives, global options, subdirectives and matchers that are not part of standard Caddy. Turn off if you build Caddy with many plugins. |
 | `caddy.validate.ignoredDirectives` | `[]` | Plugin directives, global options, subdirectives and matchers that are never reported as unknown (for example `crowdsec`, `rate_limit`, `cache`). |
 | `caddy.validate.missingFiles` | `true` | Report imported files and certificate files (`tls <cert> <key>`, `ca_root`) that cannot be found next to the Caddyfile or in the workspace (Information). |
-| `caddy.validate.placeholders` | `true` | Warn about `{http.request.*}` placeholders that Caddy does not define (usually typos). |
+| `caddy.validate.placeholders` | `true` | Warn about unknown `{http.request.*}` placeholders, missing local snippet arguments and deprecated `{args.N}` syntax. |
 | `caddy.tls.lint.enable` | `true` | Check `tls { protocols … ciphers … }`, HSTS `max-age`, `insecure_secrets_log` and `tls_insecure_skip_verify` against the Mozilla profile in `caddy.tls.profile` ([rules](https://github.com/JuanTorchia/gmm-caddy-vscode/blob/main/docs/tls-lint.md)). |
 | `caddy.tls.profile` | `"intermediate"` | Mozilla profile used by the TLS lint. |
 | `caddy.tls.lint.disabledRules` | `[]` | TLS lint rules that are never reported. To silence one line instead, add `# gmm-lint-disable-next-line <rule>` above it. |

@@ -2,7 +2,12 @@
 	admin :2019 # EXPECT: sec-admin-exposed
 }
 
+(greet) {
+	respond "Hello {args.0} {args[1]}" # EXPECT: deprecated-snippet-argument
+}
+
 shop.example {
+	import greet world # EXPECT: missing-snippet-argument
 	basic_auth {
 		operator plaintext-password # EXPECT: sec-basic-auth-plaintext
 	}

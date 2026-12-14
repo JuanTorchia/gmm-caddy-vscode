@@ -79,6 +79,8 @@ export const Codes = {
   missingImport: 'missing-import',
   missingCertificate: 'missing-certificate',
   unknownPlaceholder: 'unknown-placeholder',
+  missingSnippetArgument: 'missing-snippet-argument',
+  deprecatedSnippetArgument: 'deprecated-snippet-argument',
   tlsWeakProtocol: 'tls-weak-protocol',
   tlsProtocolNotInProfile: 'tls-protocol-not-in-profile',
   tlsWeakCipher: 'tls-weak-cipher',
