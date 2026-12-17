@@ -2,7 +2,7 @@
   "name": "gmm-caddy-vscode",
   "displayName": "Caddyfile (GMM)",
   "description": "Caddyfile support with a real language server: directives, global options and matchers checked by where they are, hover docs from caddyserver.com, completion with placeholders, import navigation, a formatter consistent with caddy fmt that never drops lines, TLS and security lint, and CertView integration.",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "publisher": "gmm",
   "author": {
     "name": "Juan Torchia"
@@ -180,7 +180,7 @@
         "caddy.security.lint.enable": {
           "type": "boolean",
           "default": true,
-          "markdownDescription": "Report Caddy settings that expose control or credentials: an admin API on a public interface, plaintext `basic_auth` passwords, `tls internal` on public names, on-demand TLS without `ask`, upstreams taken from the Host header ([rules](https://github.com/JuanTorchia/gmm-caddy-vscode/blob/main/docs/security-lint.md))."
+          "markdownDescription": "Report Caddy settings that expose control or credentials: an admin API on a public interface, plaintext `basic_auth` passwords, hosts that do not inherit a wildcard's `client_auth`, `tls internal` on public names, on-demand TLS without `ask`, upstreams taken from the Host header ([rules](https://github.com/JuanTorchia/gmm-caddy-vscode/blob/main/docs/security-lint.md))."
         },
         "caddy.security.lint.disabledRules": {
           "type": "array",
@@ -191,6 +191,7 @@
             "enum": [
               "sec-admin-exposed",
               "sec-basic-auth-plaintext",
+              "sec-client-auth-not-inherited",
               "sec-internal-ca-public",
               "sec-on-demand-unrestricted",
               "sec-proxy-host-placeholder"

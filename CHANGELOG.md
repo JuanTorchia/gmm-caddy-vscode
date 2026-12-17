@@ -4,6 +4,13 @@ All notable changes to this extension are documented here. The format follows [K
 
 ## [Unreleased]
 
+## [0.4.0] - 2026-12-17
+
+### Added
+
+- Report an error (`client-auth-conflict`) when sites with the same hosts and port, such as `example.com` and `example.com:443` or `example.com/public/*` and `example.com/admin*`, set different `client_auth`. Caddy 2.11.9 and later reject that config; earlier versions silently dropped all but the first.
+- Point out (`sec-client-auth-not-inherited`) a host with its own site and no `client_auth` that a wildcard site with `client_auth` covers: since Caddy 2.11.6 it does not inherit mTLS. Both checks follow snippets and imported files.
+
 ## [0.3.0] - 2026-12-14
 
 ### Added

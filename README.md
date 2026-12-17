@@ -70,6 +70,7 @@ Every feature has a small project you can open locally in [`examples/`](examples
 | Global options block not first | Error | A `{ … }` block after a site |
 | Site addresses Caddy cannot parse | Error | `example.com{`, `a.com,b.com`, a directive used as an address, a second site without braces |
 | Duplicate site addresses | Error | `example.com` in two site blocks (unless `bind` separates them) |
+| Conflicting `client_auth` | Error | `example.com` and `example.com:443`, or `example.com/admin*` and `example.com/public/*`, with different `client_auth` (Caddy 2.11.9 rejects it) |
 | Option or directive in the wrong place | Error | `email` inside a site, `reverse_proxy` in the global options, `tls`/`log`/`bind`/`handle_errors` inside `handle` or `route`, `copy_response` outside `handle_response` |
 | Named matchers | Error | `respond @missing 404` with no `@missing` in scope, `@api` defined twice in one block, `@api /path` (a path, not a matcher name), `@api` with no condition |
 | Snippets and named routes | Error / Warning | `invoke api` with no `&(api)`, a snippet or named route defined twice, `import securty` with no such snippet or file |
@@ -113,6 +114,7 @@ Conservative rules written for Caddy, which is secure by default: each fires onl
 | --- | --- | --- |
 | `sec-admin-exposed` | Warning | `admin :2019` or `admin 0.0.0.0:2019` — anyone who reaches it can replace the config |
 | `sec-basic-auth-plaintext` | Warning | `basic_auth { bob hunter2 }` — not a bcrypt/argon2id hash |
+| `sec-client-auth-not-inherited` | Information | `public.example.com` has its own site without `client_auth`, next to a `*.example.com` that requires it |
 | `sec-internal-ca-public` | Information | `tls internal` (or `local_certs`) on a public name such as `shop.example.dev` |
 | `sec-on-demand-unrestricted` | Warning | `tls { on_demand }` without an `on_demand_tls { ask … }` |
 | `sec-proxy-host-placeholder` | Warning | `reverse_proxy {host}:8080` — the client picks the upstream |
@@ -196,7 +198,7 @@ This table mirrors the `contributes.configuration` entries in [`package.json`](p
 | `caddy.tls.lint.enable` | `true` | Check `tls { protocols … ciphers … }`, HSTS `max-age`, `insecure_secrets_log` and `tls_insecure_skip_verify` against the Mozilla profile in `caddy.tls.profile` ([rules](https://github.com/JuanTorchia/gmm-caddy-vscode/blob/main/docs/tls-lint.md)). |
 | `caddy.tls.profile` | `"intermediate"` | Mozilla profile used by the TLS lint. |
 | `caddy.tls.lint.disabledRules` | `[]` | TLS lint rules that are never reported. To silence one line instead, add `# gmm-lint-disable-next-line <rule>` above it. |
-| `caddy.security.lint.enable` | `true` | Report Caddy settings that expose control or credentials: an admin API on a public interface, plaintext `basic_auth` passwords, `tls internal` on public names, on-demand TLS without `ask`, upstreams taken from the Host header ([rules](https://github.com/JuanTorchia/gmm-caddy-vscode/blob/main/docs/security-lint.md)). |
+| `caddy.security.lint.enable` | `true` | Report Caddy settings that expose control or credentials: an admin API on a public interface, plaintext `basic_auth` passwords, hosts that do not inherit a wildcard's `client_auth`, `tls internal` on public names, on-demand TLS without `ask`, upstreams taken from the Host header ([rules](https://github.com/JuanTorchia/gmm-caddy-vscode/blob/main/docs/security-lint.md)). |
 | `caddy.security.lint.disabledRules` | `[]` | Security lint rules that are never reported. To silence one line instead, add `# gmm-lint-disable-next-line <rule>` above it. |
 | `caddy.certificates.diagnostics` | `true` | Inspect the certificates and keys that `tls <cert> <key>`, `SSLCertificateKeyFile` and `SSLCertificateChainFile` point to: expired or expiring certificates, a key that does not match, `ServerName`/`ServerAlias` entries outside the certificate's SANs, and chains that are out of order or lack the intermediate. Only files inside the workspace are read, and private keys are never shown. |
 | `caddy.certificates.expiryWarningDays` | `30` | Warn when a certificate expires within this many days. |

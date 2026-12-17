@@ -4,6 +4,7 @@ import { ContextResolver } from '../catalog/context';
 import { CaddyDocument } from '../parser/ast';
 import { PathResolver } from '../navigation/pathResolver';
 import { certificateRule } from './rules/certificateRule';
+import { clientAuthRule } from './rules/clientAuthRule';
 import { directiveRule } from './rules/directiveRule';
 import { importRule } from './rules/importRule';
 import { matcherRule } from './rules/matcherRule';
@@ -27,6 +28,7 @@ const RULES: readonly Rule[] = [
   tlsRule,
   securityRule,
   certificateRule,
+  clientAuthRule,
 ];
 
 /** Runs every validation rule over a parsed document. */
