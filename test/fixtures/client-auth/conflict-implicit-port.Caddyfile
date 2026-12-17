@@ -1,0 +1,18 @@
+example.com {
+	tls {
+		client_auth {
+			mode request
+		}
+	}
+	respond "public"
+}
+
+example.com:443 {
+	tls {
+		client_auth {
+			mode require_and_verify
+			trust_pool file /path/to/ca.pem
+		}
+	}
+	respond "admin"
+}

@@ -1,0 +1,7 @@
+(mtls) {
+	tls {
+		client_auth {
+			mode {args[0]}
+		}
+	}
+}

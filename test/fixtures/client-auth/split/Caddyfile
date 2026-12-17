@@ -1,0 +1,12 @@
+import snippets.caddy
+import sites/*
+
+example.com {
+	import mtls request
+	respond "public"
+}
+
+*.example.org {
+	import mtls require
+	respond "wildcard"
+}
