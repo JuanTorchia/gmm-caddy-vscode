@@ -70,6 +70,7 @@ Every feature has a small project you can open locally in [`examples/`](examples
 | Global options block not first | Error | A `{ … }` block after a site |
 | Site addresses Caddy cannot parse | Error | `example.com{`, `a.com,b.com`, a directive used as an address, a second site without braces |
 | Duplicate site addresses | Error | `example.com` in two site blocks (unless `bind` separates them) |
+| Conflicting `client_auth` | Error | `example.com` and `example.com:443`, or `example.com/admin*` and `example.com/public/*`, with different `client_auth` (Caddy 2.11.9 rejects it) |
 | Option or directive in the wrong place | Error | `email` inside a site, `reverse_proxy` in the global options, `tls`/`log`/`bind`/`handle_errors` inside `handle` or `route`, `copy_response` outside `handle_response` |
 | Named matchers | Error | `respond @missing 404` with no `@missing` in scope, `@api` defined twice in one block, `@api /path` (a path, not a matcher name), `@api` with no condition |
 | Snippets and named routes | Error / Warning | `invoke api` with no `&(api)`, a snippet or named route defined twice, `import securty` with no such snippet or file |

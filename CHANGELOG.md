@@ -4,6 +4,8 @@ All notable changes to this extension are documented here. The format follows [K
 
 ## [Unreleased]
 
+## [0.4.0] - 2026-12-17
+
 ### Added
 
 - Report an error (`client-auth-conflict`) when sites with the same hosts and port, such as `example.com` and `example.com:443` or `example.com/public/*` and `example.com/admin*`, set different `client_auth`. Caddy 2.11.9 and later reject that config; earlier versions silently dropped all but the first.
