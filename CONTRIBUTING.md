@@ -1,6 +1,6 @@
 # Contributing
 
-Thanks for helping improve Caddyfile (GMM). Bug reports, documentation fixes,
+Thanks for helping improve the Caddyfile extension. Bug reports, documentation fixes,
 new regression fixtures and focused pull requests are welcome.
 
 ## Before you start

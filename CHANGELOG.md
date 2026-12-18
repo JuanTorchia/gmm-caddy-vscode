@@ -4,6 +4,12 @@ All notable changes to this extension are documented here. The format follows [K
 
 ## [Unreleased]
 
+## [0.4.1] - 2026-12-17
+
+### Changed
+
+- Rename the extension to "Caddyfile Language Support & Linter (Caddy)" and rewrite its Marketplace description and keywords so it is easier to find. The extension ID stays `gmm.gmm-caddy-vscode`.
+
 ## [0.4.0] - 2026-12-17
 
 ### Added
