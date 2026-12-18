@@ -26,7 +26,8 @@ export function isCloseBrace(token: Token): boolean {
 /**
  * Groups tokens into statements: the tokens of one logical line, plus the block
  * that an unquoted `{` at its end opens. A `{` alone on the line after a top-level
- * statement (a site address) opens that statement's block, as Caddy allows.
+ * statement (a site address) opens that statement's block, as Caddy allows, and a
+ * site address list continues on the next line after a trailing comma.
  */
 export function parseCaddyfile(text: string, uri: string): CaddyDocument {
   const lexed = tokenize(text);
@@ -41,10 +42,14 @@ export function parseCaddyfile(text: string, uri: string): CaddyDocument {
     current = undefined;
   };
 
+  // Caddy reads a site address ending with `,` as followed by another, possibly on the next line.
+  const continuesAddressList = (): boolean =>
+    stack.length === 1 && current !== undefined && current.tokens[0].value !== 'import' && current.tokens[current.tokens.length - 1].value.endsWith(',');
+
   for (const token of lexed.tokens) {
     const newLine = previous === undefined || token.line > previous.endLine;
     previous = token;
-    if (newLine) finish();
+    if (newLine && !continuesAddressList()) finish();
 
     if (isOpenBrace(token)) {
       let owner = current;

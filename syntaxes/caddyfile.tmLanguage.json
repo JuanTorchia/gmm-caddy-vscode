@@ -7,6 +7,7 @@
     { "include": "#global-options" },
     { "include": "#snippet" },
     { "include": "#named-route" },
+    { "include": "#site-address-list" },
     { "include": "#site" },
     { "include": "#import" },
     { "include": "#statement" }
@@ -49,6 +50,12 @@
       "endCaptures": { "1": { "name": "punctuation.section.block.end.caddyfile" } },
       "name": "meta.block.named-route.caddyfile",
       "patterns": [{ "include": "#block-body" }]
+    },
+    "site-address-list": {
+      "match": "^(?!import\\s)((?:\\{\\$[^\\s{}]*\\}|[^\\s#{}(&])(?:\\{\\$[^\\s{}]*\\}|[^{#])*?,)\\s*(?=$|#)",
+      "captures": {
+        "1": { "name": "entity.name.section.site.caddyfile", "patterns": [{ "include": "#placeholder" }] }
+      }
     },
     "site": {
       "begin": "^((?:\\{\\$[^\\s{}]*\\}|[^\\s#{}(&])(?:\\{\\$[^\\s{}]*\\}|[^{#])*?)\\s*(\\{)\\s*(?=$|#)",

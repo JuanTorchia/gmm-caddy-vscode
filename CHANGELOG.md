@@ -4,6 +4,12 @@ All notable changes to this extension are documented here. The format follows [K
 
 ## [Unreleased]
 
+## [0.4.2] - 2026-12-18
+
+### Fixed
+
+- Read a site address list that continues on the next line after a trailing comma, such as `example.com,` followed by `www.example.com {`, as one site, as Caddy does. It was reported as an unknown directive, and the rest of the file went unchecked: misspelled directives and `client_auth` conflicts after it were missed. The first line of such a list is now highlighted as a site address too.
+
 ## [0.4.1] - 2026-12-17
 
 ### Changed

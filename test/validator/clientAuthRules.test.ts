@@ -89,6 +89,10 @@ describe('conflicting client_auth', () => {
     expect(lintCodes(site('example.com', REQUEST + VERIFY))).toEqual([CONFLICT]);
   });
 
+  it('reads hosts of an address list that spans lines', () => {
+    expect(lintCodes(site('a.com,\nb.com', REQUEST), site('b.com:443, a.com:443', VERIFY))).toEqual([CONFLICT]);
+  });
+
   it('reports each conflicting site once', () => {
     expect(lintCodes(site('a.com, a.com:8443', REQUEST), site('a.com:443, a.com:8443/x', VERIFY), site('a.com/y', VERIFY))).toEqual([CONFLICT, CONFLICT]);
   });
