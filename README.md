@@ -1,4 +1,4 @@
-# Caddyfile (GMM) — VS Code Extension
+# Caddyfile Language Support & Linter (Caddy)
 
 [![CI](https://github.com/JuanTorchia/gmm-caddy-vscode/actions/workflows/ci.yml/badge.svg)](https://github.com/JuanTorchia/gmm-caddy-vscode/actions/workflows/ci.yml)
 [![Version](https://img.shields.io/visual-studio-marketplace/v/gmm.gmm-caddy-vscode?label=VS%20Code%20Marketplace)](https://marketplace.visualstudio.com/items?itemName=gmm.gmm-caddy-vscode)
@@ -37,7 +37,7 @@ It was checked against **400+ Caddyfiles that `caddy adapt` accepts** — Caddy'
 
 As of December 2026, from each project's repository and its VS Code Marketplace and Open VSX pages. A longer survey, including JetBrains plugins and other forks, is in [docs/competitive.md](docs/competitive.md).
 
-| | Caddyfile (GMM) | [Caddyfile Support](https://marketplace.visualstudio.com/items?itemName=matthewpi.caddyfile-support) ([caddyserver/vscode-caddyfile](https://github.com/caddyserver/vscode-caddyfile)) | [Caddyfile Syntax](https://marketplace.visualstudio.com/items?itemName=zamerick.vscode-caddyfile-syntax) ([Zamerick/vscode-caddyfile-syntax](https://github.com/Zamerick/vscode-caddyfile-syntax)) |
+| | This extension | [Caddyfile Support](https://marketplace.visualstudio.com/items?itemName=matthewpi.caddyfile-support) ([caddyserver/vscode-caddyfile](https://github.com/caddyserver/vscode-caddyfile)) | [Caddyfile Syntax](https://marketplace.visualstudio.com/items?itemName=zamerick.vscode-caddyfile-syntax) ([Zamerick/vscode-caddyfile-syntax](https://github.com/Zamerick/vscode-caddyfile-syntax)) |
 | --- | --- | --- | --- |
 | Project | Independent, MIT | The Caddy project's official extension, MIT | Independent; the grammar Caddyfile Support started from |
 | Latest release | 0.2.0, December 2026 | 0.4.0, February 2024 (latest commit September 2025) | 1.0.4, August 2019 (repository archived) |
