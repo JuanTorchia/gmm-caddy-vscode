@@ -119,6 +119,13 @@ describe('tokenized highlighting', () => {
     expect(scopeOf(lines[2], '}')).toEqual(['source.caddyfile', SITE, BLOCK_END]);
   });
 
+  it('highlights site addresses continued on the next line after a comma', async () => {
+    const lines = await tokenize('a.com,\nb.com {\n\trespond hi\n}\n');
+    expect(scopeOf(lines[0], 'a.com,')).toContain('entity.name.section.site.caddyfile');
+    expect(scopeOf(lines[1], 'b.com')).toContain('entity.name.section.site.caddyfile');
+    expect(scopeOf(lines[2], 'respond')).toEqual(['source.caddyfile', SITE, 'keyword.other.directive.caddyfile']);
+  });
+
   it('still opens the global options block with a bare brace', async () => {
     const lines = await tokenize('{\n\temail a@b.c\n}\n');
     expect(scopeOf(lines[0], '{')).toContain('meta.block.global-options.caddyfile');

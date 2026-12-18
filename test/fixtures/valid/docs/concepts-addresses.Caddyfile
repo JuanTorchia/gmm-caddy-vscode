@@ -1,0 +1,13 @@
+localhost:8080, example.com, www.example.com {
+	respond "comma separated"
+}
+
+localhost:8081 example.net www.example.net {
+	respond "space separated"
+}
+
+localhost:8082,
+example.org,
+www.example.org {
+	respond "one per line"
+}

@@ -74,6 +74,19 @@ describe('parser', () => {
     expect(nameOf(doc.statements[0].block!.statements[0])).toBe('respond');
   });
 
+  it('continues a site address list on the next line after a trailing comma', () => {
+    const doc = parseCaddyfile('a.com,\nb.com,\nc.com\n{\n\trespond hi\n}\nd.com {\n\treverse_proxi app:80\n}\n', 'file:///Caddyfile');
+    expect(doc.errors).toEqual([]);
+    expect(doc.statements.map((s) => s.tokens.map((t) => t.value))).toEqual([['a.com,', 'b.com,', 'c.com'], ['d.com']]);
+    expect(nameOf(doc.statements[0].block!.statements[0])).toBe('respond');
+    expect(nameOf(doc.statements[1].block!.statements[0])).toBe('reverse_proxi');
+  });
+
+  it('ends a line inside a block even after a trailing comma', () => {
+    const doc = parseCaddyfile('example.com {\n\theader X-A a,\n\trespond hi\n}\n', 'u');
+    expect(doc.statements[0].block!.statements.map(nameOf)).toEqual(['header', 'respond']);
+  });
+
   it('reports unbalanced braces', () => {
     expect(parseCaddyfile('example.com {\n\trespond hi\n', 'u').errors.map((e) => e.message)).toEqual(["Unclosed '{': the block is never closed with '}'."]);
     expect(parseCaddyfile('example.com {\n}\n}\n', 'u').errors.map((e) => e.range.start.line)).toEqual([2]);
