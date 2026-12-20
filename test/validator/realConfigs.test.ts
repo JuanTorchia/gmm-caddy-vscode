@@ -70,7 +70,13 @@ describe('all lints on the real-world corpus', () => {
 });
 
 describe('Caddyfiles that need plugins', () => {
-  it.each(filesUnder('plugins'))('%s only gets plugin warnings', (fixture) => {
+  const KNOWN_PLUGINS = ['plugins/frankenphp.Caddyfile', 'plugins/symfony-docker-frankenphp.Caddyfile'];
+
+  it.each(KNOWN_PLUGINS)('%s, built on common plugins, is fully checked without diagnostics', (fixture) => {
+    expect(describe_(lintFixture(fixture, { missingFiles: false }))).toEqual([]);
+  });
+
+  it.each(filesUnder('plugins').filter((fixture) => !KNOWN_PLUGINS.includes(fixture)))('%s only gets plugin warnings', (fixture) => {
     const diagnostics = lintFixture(fixture, { missingFiles: false });
     expect(diagnostics.length).toBeGreaterThan(0);
     expect(diagnostics.filter((d) => d.severity === DiagnosticSeverity.Error).map((d) => d.message)).toEqual([]);

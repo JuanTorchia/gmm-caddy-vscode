@@ -107,11 +107,20 @@ example.com, www.example.com {
   });
 
   it('warns about unknown directives, options and subdirectives, as possible plugins', () => {
-    const diagnostics = lint(`{\n\tcrowdsec\n}\n${site('\trate_limit\n\tfile_server {\n\t\tbrowze\n\t}')}`);
+    const diagnostics = lint(`{\n\tmy_option\n}\n${site('\tmy_handler\n\tfile_server {\n\t\tbrowze\n\t}')}`);
     expect(codes(diagnostics)).toEqual(['unknown-global-option', 'unknown-directive', 'unknown-subdirective']);
     expect(diagnostics.every((d) => d.severity === DiagnosticSeverity.Warning)).toBe(true);
-    expect(codes(lint(site('\trate_limit'), { ignoredDirectives: ['rate_limit'] }))).toEqual([]);
-    expect(codes(lint(site('\trate_limit'), { unknownDirectives: false }))).toEqual([]);
+    expect(codes(lint(site('\tmy_handler'), { ignoredDirectives: ['my_handler'] }))).toEqual([]);
+    expect(codes(lint(site('\tmy_handler'), { unknownDirectives: false }))).toEqual([]);
+  });
+
+  it('accepts the directives and global options of common plugins', () => {
+    const text = `{\n\tfrankenphp {\n\t\tnum_threads 4\n\t}\n\tcrowdsec {\n\t\tapi_key x\n\t}\n\torder rate_limit before basic_auth\n}\n${site(
+      '\tcrowdsec\n\trate_limit {\n\t\tzone api {\n\t\t\tkey {remote_host}\n\t\t}\n\t}\n\tmercure {\n\t\tanonymous\n\t}\n\tvulcain\n\tphp_server'
+    )}`;
+    expect(describe_(lint(text))).toEqual([]);
+    expect(lintCodes(site('\t@php path *.php\n\tphp @php'))).toEqual([]);
+    expect(lintCodes('{\n\trate_limit\n}\n')).toEqual(['unknown-global-option']);
   });
 
   it('accepts subdirectives the Caddy source parses but the docs do not list', () => {
@@ -127,7 +136,7 @@ example.com, www.example.com {
   });
 
   it('checks fragments and snippets only when their content is clearly directives', () => {
-    expect(lintCodes('encode gzip\nheader -Server\nrate_limit\n')).toEqual(['unknown-directive']);
+    expect(lintCodes('encode gzip\nheader -Server\nmy_handler\n')).toEqual(['unknown-directive']);
     expect(lintCodes('header_up X-Real-IP {remote_host}\nlb_policy first\n')).toEqual([]);
     expect(lintCodes('(proxy) {\n\theader_up Host {host}\n\tlb_policy first\n}\n')).toEqual([]);
   });
@@ -140,6 +149,12 @@ example.com, www.example.com {
   it('ignores lines built from {$ENV} and {block} placeholders', () => {
     expect(lintCodes('{$EXTRA_CONFIG}\nexample.com {\n}\n')).toEqual([]);
     expect(lintCodes('(s) {\n\treverse_proxy app {\n\t\t{blocks.options}\n\t}\n}\n')).toEqual([]);
+  });
+
+  it('checks a site whose address is only an {$ENV} placeholder', () => {
+    const text = '{$EXTRA_CONFIG}\n\n{$SERVER_NAME:localhost} {\n\t{$SERVER_EXTRA_DIRECTIVES}\n\tmy_handler\n\temail admin@example.com\n\trespond @missing 404\n}\n';
+    expect(lintCodes(text)).toEqual(['unknown-directive', 'not-allowed-here', 'undefined-matcher']);
+    expect(lintCodes('{$SERVER_NAME} {\n\tfile_server\n}\n')).toEqual([]);
   });
 });
 
@@ -167,7 +182,13 @@ describe('matchers', () => {
     expect(lintCodes(site('\t@a pathh /x\n\trespond @a 200'))).toEqual(['unknown-matcher']);
     expect(lintCodes(site('\t@a /x\n\trespond @a 200'))).toEqual(['matcher-syntax']);
     expect(lintCodes(site('\t@a {\n\t\tnot pth /x\n\t}\n\trespond @a 200'))).toEqual(['unknown-matcher']);
+    expect(lintCodes(site('\t@a {\n\t\tnot pth {\n\t\t\tx\n\t\t}\n\t}\n\trespond @a 200'))).toEqual(['unknown-matcher']);
     expect(lintCodes(site('\t@a\n\trespond @a 200'))).toEqual(['matcher-syntax']);
+  });
+
+  it('accepts not around a matcher with its own block', () => {
+    const body = '\t@spa {\n\t\tnot file {\n\t\t\ttry_files {path} {path}/\n\t\t}\n\t}\n\t@static not file {\n\t\troot /srv\n\t}\n\trewrite @spa /index.html\n\trespond @static 404';
+    expect(describe_(lint(site(body)))).toEqual([]);
   });
 
   it('reports matchers used but not defined, and defined twice', () => {
@@ -263,8 +284,8 @@ describe('placeholders', () => {
 
 describe('suppression comments', () => {
   it('silences the next line or the same line', () => {
-    expect(lintCodes(site('\t# gmm-lint-disable-next-line unknown-directive\n\trate_limit'))).toEqual([]);
-    expect(lintCodes(site('\trate_limit # gmm-lint-disable-line'))).toEqual([]);
-    expect(lintCodes(site('\t# gmm-lint-disable-next-line sec-admin-exposed\n\trate_limit'))).toEqual(['unknown-directive']);
+    expect(lintCodes(site('\t# gmm-lint-disable-next-line unknown-directive\n\tmy_handler'))).toEqual([]);
+    expect(lintCodes(site('\tmy_handler # gmm-lint-disable-line'))).toEqual([]);
+    expect(lintCodes(site('\t# gmm-lint-disable-next-line sec-admin-exposed\n\tmy_handler'))).toEqual(['unknown-directive']);
   });
 });

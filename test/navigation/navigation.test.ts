@@ -1,12 +1,14 @@
+import * as fs from 'fs';
+import * as os from 'os';
 import * as path from 'path';
 import { pathToFileURL } from 'url';
 import { getCatalog } from '../../server/src/catalog/catalog';
 import { ContextResolver } from '../../server/src/catalog/context';
 import { provideDefinition } from '../../server/src/navigation/definitionProvider';
 import { provideDocumentLinks } from '../../server/src/navigation/documentLinkProvider';
-import { createPathResolver, globToRegExp, PathResolver, uriToPath } from '../../server/src/navigation/pathResolver';
+import { createPathResolver, globToRegExp, nodeFileSystem, PathResolver, uriToPath } from '../../server/src/navigation/pathResolver';
 import { parseCaddyfile } from '../../server/src/parser/parser';
-import { fixturePath, readFixture } from '../helpers/lint';
+import { fixturePath, lint, NOW, readFixture } from '../helpers/lint';
 
 const WS = fixturePath('workspace');
 const CADDY = path.join(WS, 'etc/caddy');
@@ -35,6 +37,35 @@ describe('path resolution', () => {
     expect(createPathResolver('untitled:Caddyfile', [WS])).toBeUndefined();
     expect(globToRegExp('*.caddy').test('a.caddy')).toBe(true);
     expect(globToRegExp('[!a]*').test('b')).toBe(true);
+  });
+});
+
+// Permissions do not restrict root, and Windows ignores the mode bits chmod sets.
+const permissionsApply = process.platform !== 'win32' && process.getuid?.() !== 0;
+
+(permissionsApply ? describe : describe.skip)('paths below a directory without permissions', () => {
+  let dir: string;
+  let locked: string;
+  beforeAll(() => {
+    dir = fs.mkdtempSync(path.join(os.tmpdir(), 'caddy-locked-'));
+    locked = path.join(dir, 'private');
+    fs.mkdirSync(locked);
+    fs.chmodSync(locked, 0o000);
+  });
+  afterAll(() => {
+    fs.chmodSync(locked, 0o700);
+    fs.rmSync(dir, { recursive: true, force: true });
+  });
+
+  it('are treated as missing instead of throwing', () => {
+    expect(nodeFileSystem.isFile(path.join(locked, 'site.key'))).toBe(false);
+    expect(nodeFileSystem.isDirectory(path.join(locked, 'sites'))).toBe(false);
+    expect(new PathResolver(path.join(dir, 'Caddyfile'), [dir]).resolve(`${locked}/sites/*.caddy`)).toEqual([]);
+  });
+
+  it('do not stop validation of the Caddyfile that references them', () => {
+    const text = `import ${locked}/sites/app.caddy\n\nexample.com {\n\ttls ${locked}/site.crt ${locked}/site.key\n}\n`;
+    expect(lint(text, {}, path.join(dir, 'Caddyfile'), NOW, [dir]).map((d) => String(d.code))).toEqual(['missing-import', 'missing-certificate', 'missing-certificate']);
   });
 });
 

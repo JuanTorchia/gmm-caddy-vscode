@@ -74,7 +74,7 @@ Every feature has a small project you can open locally in [`examples/`](examples
 | Option or directive in the wrong place | Error | `email` inside a site, `reverse_proxy` in the global options, `tls`/`log`/`bind`/`handle_errors` inside `handle` or `route`, `copy_response` outside `handle_response` |
 | Named matchers | Error | `respond @missing 404` with no `@missing` in scope, `@api` defined twice in one block, `@api /path` (a path, not a matcher name), `@api` with no condition |
 | Snippets and named routes | Error / Warning | `invoke api` with no `&(api)`, a snippet or named route defined twice, `import securty` with no such snippet or file |
-| Unknown directive, global option, subdirective or matcher | Warning | `rate_limit`, `file_server { browze }` — they may come from a plugin; list yours in `caddy.validate.ignoredDirectives` |
+| Unknown directive, global option, subdirective or matcher | Warning | `wp_cache`, `file_server { browze }` — they may come from a plugin; list yours in `caddy.validate.ignoredDirectives`. The directives and options of common plugins (FrankenPHP, Mercure, crowdsec, `rate_limit`, caddy-security, …) are known |
 | Local snippet arguments | Warning | `import greet hello` when `(greet)` uses `{args[1]}`, or `{args.0}` instead of `{args[0]}` |
 | Unknown `{http.request.*}` placeholder | Warning | `{http.request.hots}` (Caddy silently replaces it with nothing) |
 | Renamed directive | Information | `basicauth` → quick fix to `basic_auth` |
@@ -192,7 +192,7 @@ This table mirrors the `contributes.configuration` entries in [`package.json`](p
 | --- | --- | --- |
 | `caddy.validate.enable` | `true` | Enable Caddyfile diagnostics. |
 | `caddy.validate.unknownDirectives` | `true` | Warn about directives, global options, subdirectives and matchers that are not part of standard Caddy. Turn off if you build Caddy with many plugins. |
-| `caddy.validate.ignoredDirectives` | `[]` | Plugin directives, global options, subdirectives and matchers that are never reported as unknown (for example `crowdsec`, `rate_limit`, `cache`). |
+| `caddy.validate.ignoredDirectives` | `[]` | Plugin directives, global options, subdirectives and matchers that are never reported as unknown (for example `wp_cache`, `psl`). |
 | `caddy.validate.missingFiles` | `true` | Report imported files and certificate files (`tls <cert> <key>`, `ca_root`) that cannot be found next to the Caddyfile or in the workspace (Information). |
 | `caddy.validate.placeholders` | `true` | Warn about unknown `{http.request.*}` placeholders, missing local snippet arguments and deprecated `{args.N}` syntax. |
 | `caddy.tls.lint.enable` | `true` | Check `tls { protocols … ciphers … }`, HSTS `max-age`, `insecure_secrets_log` and `tls_insecure_skip_verify` against the Mozilla profile in `caddy.tls.profile` ([rules](https://github.com/JuanTorchia/gmm-caddy-vscode/blob/main/docs/tls-lint.md)). |
@@ -214,7 +214,8 @@ This table mirrors the `contributes.configuration` entries in [`package.json`](p
 
 **Why is a plugin directive reported as unknown?** Add the directive, option,
 subdirective or matcher to `caddy.validate.ignoredDirectives`. The extension ships
-the standard Caddy catalog; custom builds can add arbitrary modules.
+the standard Caddy catalog plus the names of common plugins such as FrankenPHP,
+crowdsec and `rate_limit`; custom builds can add arbitrary modules.
 
 **Why does an imported file still show as plain text?** Open the root Caddyfile in
 the same workspace so the extension can discover its `import` statements. You can
