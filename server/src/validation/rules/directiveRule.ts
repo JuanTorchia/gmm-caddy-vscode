@@ -1,5 +1,6 @@
 import { Diagnostic, DiagnosticSeverity } from 'vscode-languageserver-types';
 import { BlockContext } from '../../catalog/context';
+import { isPluginDirective, isPluginGlobalOption, isPluginSubdirective } from '../../catalog/plugins';
 import { nameOf, Statement } from '../../parser/ast';
 import { walk } from '../../parser/parser';
 import { Codes, diagnostic, Rule, RuleContext, withQuickFix } from './shared';
@@ -27,7 +28,7 @@ export const directiveRule: Rule = (context) => {
         if (role.info) break;
         if (context.catalog.directive(name)) {
           diagnostics.push(diagnostic(range, `"${name}" is a directive, not a global option: it belongs in a site block.`, Codes.notAllowedHere));
-        } else if (!name.startsWith('@') && reportUnknown(context, name)) {
+        } else if (!name.startsWith('@') && !isPluginGlobalOption(name) && reportUnknown(context, name)) {
           diagnostics.push(
             diagnostic(range, `Unknown global option "${name}". It is not part of Caddy ${context.catalog.caddyVersion}; ignore this if a plugin provides it.`, Codes.unknownGlobalOption, DiagnosticSeverity.Warning)
           );
@@ -40,7 +41,7 @@ export const directiveRule: Rule = (context) => {
         const { directive, owner } = classified.context;
         const nested = directive ? owner !== directive.name : context.catalog.globalOption(owner) === undefined;
         const accepted = directive ? context.catalog.accepted(directive) : context.catalog.globalOptionAccepts;
-        if (accepted.has(name) || (nested && context.catalog.nestedAccepts.has(name)) || !reportUnknown(context, name)) break;
+        if (accepted.has(name) || (nested && context.catalog.nestedAccepts.has(name)) || isPluginSubdirective(owner, name) || !reportUnknown(context, name)) break;
         diagnostics.push(
           diagnostic(range, `Unknown subdirective "${name}" in ${owner}. Caddy ${context.catalog.caddyVersion} would reject it unless a plugin adds it.`, Codes.unknownSubdirective, DiagnosticSeverity.Warning)
         );
@@ -60,7 +61,7 @@ function checkDirective(context: RuleContext, statement: Statement, where: Block
     if (option) {
       return [diagnostic(range, `"${name}" is a global option: move it to the global options block at the top of the Caddyfile ({ ${name} … }).`, Codes.notAllowedHere)];
     }
-    if (!reportUnknown(context, name)) return [];
+    if (isPluginDirective(name) || !reportUnknown(context, name)) return [];
     return [
       diagnostic(range, `Unknown directive "${name}". It is not part of Caddy ${context.catalog.caddyVersion}; ignore this if a plugin provides it.`, Codes.unknownDirective, DiagnosticSeverity.Warning),
     ];

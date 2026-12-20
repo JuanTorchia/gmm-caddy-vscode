@@ -31,7 +31,7 @@ Every Caddyfile under `test/fixtures/valid` passes `caddy adapt` of Caddy v2.11.
 | `valid/adapt` | The Caddyfile half of every `caddytest/integration/caddyfile_adapt/*.caddyfiletest` of Caddy v2.11.9 that adapts with the stock image (Apache-2.0), with the `testdata` files they import |
 | `valid/docs` | Every ```` ```caddy ```` example of the pinned caddyserver.com docs that adapts on its own |
 | `valid/projects` | Caddyfiles shipped by Hoppscotch, Authelia, authentik, caddyserver.com (its own site) and Pi-hole |
-| `plugins` | Caddyfiles that need plugins (FrankenPHP, symfony-docker, the caddyserver.com demo): only warnings, never errors |
+| `plugins` | Caddyfiles that need plugins: FrankenPHP and symfony-docker use only known plugins and get no diagnostics; the caddyserver.com demo gets only warnings |
 | `caddy-fmt` | `caddy fmt` output for the corpus files it rewrites without changing the line count |
 | `mozilla` | A site per Mozilla profile (guideline 6.0) |
 | `workspace`, `detect`, `certs` | Navigation, import detection and certificate fixtures |

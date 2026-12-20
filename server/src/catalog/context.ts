@@ -171,7 +171,8 @@ export class ContextResolver {
         return this.classifySubdirective(name, context);
       case 'matchers': {
         const info = this.catalog.matcher(name);
-        return { role: { kind: 'matcher', info }, inner: name === 'not' ? { kind: 'matchers' } : undefined };
+        // `not { … }` negates a block of matchers; in `not file { … }` the block belongs to `file`.
+        return { role: { kind: 'matcher', info }, inner: name === 'not' && statement.tokens.length === 1 ? { kind: 'matchers' } : undefined };
       }
       default:
         return { role: { kind: 'other' } };
@@ -205,9 +206,12 @@ function innerOfDirective(info: DirectiveInfo): BlockContext | undefined {
   return undefined;
 }
 
-/** A line made only of `{$ENV}` placeholders, replaced by arbitrary Caddyfile text at parse time. */
+/**
+ * A line made only of `{$ENV}` placeholders, replaced by arbitrary Caddyfile text at parse time.
+ * With a block (`{$SERVER_NAME:localhost} { … }`) it is a site whose address comes from the environment.
+ */
 function isEnvironmentOnly(statement: Statement): boolean {
-  return statement.tokens.length > 0 && statement.tokens.every((t) => /^\{\$[^}]*\}$/.test(t.value));
+  return !statement.block && statement.tokens.length > 0 && statement.tokens.every((t) => /^\{\$[^}]*\}$/.test(t.value));
 }
 
 /** Site address tokens without the commas that separate them. */

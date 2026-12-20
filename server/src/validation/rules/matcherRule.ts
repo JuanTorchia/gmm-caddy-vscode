@@ -22,7 +22,7 @@ export const matcherRule: Rule = (context) => {
       seen.set(statement.parent, names);
     } else if (role.kind === 'matcher') {
       if (!role.info) diagnostics.push(...unknownMatcher(context, statement.tokens[0]));
-      if (nameOf(statement) === 'not' && !statement.block && statement.tokens[1]) diagnostics.push(...matcherName(context, statement.tokens[1]));
+      if (nameOf(statement) === 'not' && statement.tokens[1]) diagnostics.push(...matcherName(context, statement.tokens[1]));
     } else if (role.kind === 'directive' && role.info?.matcher) {
       const first = statement.tokens[1];
       if (first?.quote === undefined && first?.value.startsWith('@')) diagnostics.push(...checkReference(context, statement, first));

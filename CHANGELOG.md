@@ -4,6 +4,18 @@ All notable changes to this extension are documented here. The format follows [K
 
 ## [Unreleased]
 
+## [0.4.3] - 2026-12-20
+
+### Fixed
+
+- Keep the language server running when a Caddyfile references a path it is not allowed to read, such as `tls /etc/ssl/private/site.key` or `import /root/sites/*.caddy` as a normal user. The server crashed with EACCES and the file and every other open Caddyfile stopped getting diagnostics; such paths are now treated as missing.
+- Check sites whose address is only an environment placeholder, such as `{$SERVER_NAME:localhost} {` in the FrankenPHP, symfony-docker and API Platform Caddyfiles. Nothing inside them was validated.
+- Accept `not` around a matcher with its own block, such as `not file { try_files {path} }`, as Caddy does. The matcher's options were reported as unknown matchers.
+
+### Changed
+
+- Know the directives and global options of common plugins: FrankenPHP (`php_server`, `php`, `frankenphp`), Mercure, Vulcain, crowdsec, `rate_limit`, Coraza, caddy-security, cache-handler, replace-response, forwardproxy, WebDAV, CGI, layer4, dynamic DNS and the `br` encoder. They are no longer reported as unknown.
+
 ## [0.4.2] - 2026-12-18
 
 ### Fixed
