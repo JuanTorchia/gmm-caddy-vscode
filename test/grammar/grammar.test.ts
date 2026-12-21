@@ -131,6 +131,28 @@ describe('tokenized highlighting', () => {
     expect(scopeOf(lines[0], '{')).toContain('meta.block.global-options.caddyfile');
   });
 
+  it.each([
+    ['@br path_regexp ^/a{2}$', '{2}'],
+    ['@id header_regexp X-Id ^[a-f0-9]{8}$', '{8}'],
+    ['@br path_regexp ^/a{2,3}$', '{2,3}'],
+    ['@br path_regexp ^/a{2,}$', '{2,}'],
+    ['path_regexp ^/a{2}$', '{2}'],
+  ])('keeps the regex quantifier in %s from closing the site block', async (line, quantifier) => {
+    const lines = await tokenize(`example.com {\n\t${line}\n\trespond hi\n}\n`);
+    expect(scopeOf(lines[1], quantifier)).toEqual(['source.caddyfile', SITE, 'keyword.operator.quantifier.regexp.caddyfile']);
+    expect(scopeOf(lines[1], '$')).toEqual(['source.caddyfile', SITE]);
+    expect(scopeOf(lines[2], 'respond')).toEqual(['source.caddyfile', SITE, 'keyword.other.directive.caddyfile']);
+    expect(scopeOf(lines[3], '}')).toEqual(['source.caddyfile', SITE, BLOCK_END]);
+  });
+
+  it('keeps a glued closing brace inside the token and still closes on a standalone one', async () => {
+    const lines = await tokenize('example.com {\n\thandle {\n\t\t@x path_regexp ^[}]$\n\t\trespond hi }\n\trespond bye\n}\n');
+    expect(lines[2].flatMap((token) => token.scopes)).not.toContain(BLOCK_END);
+    expect(scopeOf(lines[3], '}')).toEqual(['source.caddyfile', SITE, BLOCK_END]);
+    expect(scopeOf(lines[4], 'respond')).toEqual(['source.caddyfile', SITE, 'keyword.other.directive.caddyfile']);
+    expect(scopeOf(lines[5], '}')).toEqual(['source.caddyfile', SITE, BLOCK_END]);
+  });
+
   it('highlights the directive that opens a nested block', async () => {
     const lines = await tokenize('example.com {\n\thandle @api {\n\t\trespond hi\n\t}\n}\n');
     expect(scopeOf(lines[1], 'handle')).toContain('keyword.other.directive.caddyfile');
