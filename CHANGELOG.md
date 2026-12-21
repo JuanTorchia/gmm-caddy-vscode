@@ -4,6 +4,12 @@ All notable changes to this extension are documented here. The format follows [K
 
 ## [Unreleased]
 
+## [0.4.4] - 2026-12-21
+
+### Fixed
+
+- Keep highlighting the rest of a block after an unquoted regular expression with a quantifier, such as `@br path_regexp ^/a{2}$` or `header_regexp X-Id ^[a-f0-9]{8}$`. The `}` of `{2}` closed the site block, so the following lines lost their colors until the next site. A `}` now closes a block only as a token of its own, and `{n}`, `{n,}` and `{n,m}` are highlighted as quantifiers. Diagnostics were not affected.
+
 ## [0.4.3] - 2026-12-20
 
 ### Fixed

@@ -2,7 +2,7 @@
   "name": "gmm-caddy-vscode",
   "displayName": "Caddyfile Language Support & Linter (Caddy)",
   "description": "Caddyfile language support for the Caddy server, backed by a real language server: linting and validation as you type, a formatter consistent with caddy fmt, autocompletion, hover docs from caddyserver.com, import navigation and TLS checks.",
-  "version": "0.4.3",
+  "version": "0.4.4",
   "publisher": "gmm",
   "author": {
     "name": "Juan Torchia"
