@@ -27,6 +27,12 @@ Open source on [GitHub](https://github.com/JuanTorchia/gmm-caddy-vscode). If it 
 
 Requires VS Code **1.110.0 or newer** (or a compatible Open VSX editor). For JetBrains IDEs, use the sibling plugin and its compatibility table.
 
+## Quality evidence and release cadence
+
+Changes accumulate on [`main`](https://github.com/JuanTorchia/gmm-caddy-vscode/commits/main) and in the [Unreleased changelog](CHANGELOG.md#unreleased) without publishing a version for every merge. Stable releases are limited to at most one per week, on Mondays. Before a stable tag is created, the candidate commit must have successful [CI](https://github.com/JuanTorchia/gmm-caddy-vscode/actions/workflows/ci.yml) and [CodeQL](https://github.com/JuanTorchia/gmm-caddy-vscode/actions/workflows/codeql.yml) results, a passing [real-world Caddyfile corpus](docs/development.md#test-corpus), and a successful manual [Catalog drift](https://github.com/JuanTorchia/gmm-caddy-vscode/actions/workflows/catalog-drift.yml) run.
+
+Only a fix for a disclosed CVE or a critical crash that prevents normal use may bypass that cadence, and the exception must be recorded in the changelog and release notes. A pre-release channel is not configured. See the [release policy](docs/release.md), [test commands](docs/development.md#checks), [releases](https://github.com/JuanTorchia/gmm-caddy-vscode/releases), [contribution guide](CONTRIBUTING.md), and [security policy](SECURITY.md) for the records and procedures.
+
 ## Why another Caddyfile extension
 
 Most Caddyfile extensions highlight syntax and, at best, shell out to `caddy fmt`. This one ships a language server with a catalog generated from two pinned sources: the official docs (every directive page, the global options, the request matchers and placeholders of caddyserver.com) and the Caddy source of the release it targets (which directives are HTTP handlers that may go inside `route`/`handle`, every subdirective the Caddyfile parsers accept, the HTTP placeholders). It uses that catalog to validate, complete and document your Caddyfile, and it formats like `caddy fmt` without the binary.

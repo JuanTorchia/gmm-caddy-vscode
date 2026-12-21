@@ -4,6 +4,14 @@ All notable changes to this extension are documented here. The format follows [K
 
 ## [Unreleased]
 
+### Changed
+
+- Document the public quality evidence and stable release policy: changes accumulate on `main`, releases are limited to Mondays and at most one per week, CI, CodeQL, corpus, and upstream drift checks must pass, and only a disclosed CVE or critical crash may bypass the cadence. No pre-release channel is configured.
+
+### Security
+
+- Update the transitive development resolutions for `parse5` and `semver` to versions that address the current npm audit advisories. Runtime dependencies are unchanged.
+
 ## [0.4.4] - 2026-12-21
 
 ### Fixed
@@ -117,7 +125,14 @@ All notable changes to this extension are documented here. The format follows [K
 - Optional commands that use an installed Caddy: check with `caddy adapt --validate`, show the adapted JSON, hash a password for `basic_auth`.
 - Snippets for common sites, matchers, snippets, redirects, basic auth and headers.
 
-[Unreleased]: https://github.com/JuanTorchia/gmm-caddy-vscode/compare/v0.2.0...HEAD
+[Unreleased]: https://github.com/JuanTorchia/gmm-caddy-vscode/compare/v0.4.4...HEAD
+[0.4.4]: https://github.com/JuanTorchia/gmm-caddy-vscode/compare/v0.4.3...v0.4.4
+[0.4.3]: https://github.com/JuanTorchia/gmm-caddy-vscode/compare/v0.4.2...v0.4.3
+[0.4.2]: https://github.com/JuanTorchia/gmm-caddy-vscode/compare/v0.4.1...v0.4.2
+[0.4.1]: https://github.com/JuanTorchia/gmm-caddy-vscode/compare/v0.4.0...v0.4.1
+[0.4.0]: https://github.com/JuanTorchia/gmm-caddy-vscode/compare/v0.3.0...v0.4.0
+[0.3.0]: https://github.com/JuanTorchia/gmm-caddy-vscode/compare/v0.2.1...v0.3.0
+[0.2.1]: https://github.com/JuanTorchia/gmm-caddy-vscode/compare/v0.2.0...v0.2.1
 [0.2.0]: https://github.com/JuanTorchia/gmm-caddy-vscode/compare/v0.1.4...v0.2.0
 [0.1.4]: https://github.com/JuanTorchia/gmm-caddy-vscode/compare/v0.1.3...v0.1.4
 [0.1.3]: https://github.com/JuanTorchia/gmm-caddy-vscode/compare/v0.1.2...v0.1.3

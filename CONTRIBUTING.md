@@ -33,3 +33,5 @@ integration-test workflow. Add a regression test for behavior changes and update
 Keep each pull request focused, explain the user problem and complete the PR
 checklist. By participating, you agree to follow the
 [Code of Conduct](CODE_OF_CONDUCT.md).
+
+Stable releases follow the evidence and cadence requirements in [docs/release.md](docs/release.md). A merged contribution remains on `main` and under `Unreleased` until a scheduled stable release.
