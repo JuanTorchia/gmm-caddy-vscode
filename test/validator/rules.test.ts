@@ -2,6 +2,7 @@ import * as fs from 'fs';
 import * as os from 'os';
 import * as path from 'path';
 import { DiagnosticSeverity } from 'vscode-languageserver-types';
+import { provideQuickFixes } from '../../server/src/codeactions/quickFixProvider';
 import { codes, describe_, lint } from '../helpers/lint';
 
 const site = (body: string): string => `example.com {\n${body}\n}\n`;
@@ -112,6 +113,37 @@ example.com, www.example.com {
     expect(diagnostics.every((d) => d.severity === DiagnosticSeverity.Warning)).toBe(true);
     expect(codes(lint(site('\tmy_handler'), { ignoredDirectives: ['my_handler'] }))).toEqual([]);
     expect(codes(lint(site('\tmy_handler'), { unknownDirectives: false }))).toEqual([]);
+  });
+
+  it('suggests one close directive and replaces only its token', () => {
+    const [diagnostic] = lint(site('\treverse_proxi app:8080 # keep'));
+    expect(diagnostic.message).toContain('Did you mean "reverse_proxy"?');
+    expect(diagnostic.data).toMatchObject({
+      title: 'Replace with reverse_proxy',
+      newText: 'reverse_proxy',
+      range: { start: { line: 1, character: 1 }, end: { line: 1, character: 14 } },
+    });
+    expect(provideQuickFixes('untitled:Caddyfile', [diagnostic])).toMatchObject([{
+      edit: { changes: { 'untitled:Caddyfile': [{ newText: 'reverse_proxy' }] } },
+    }]);
+  });
+
+  it('accepts transpositions but suppresses weak or ambiguous suggestions', () => {
+    expect(lint(site('\tresopnd ok'))[0].message).toContain('Did you mean "respond"?');
+    expect(lint(site('\treveres_proxi app'))[0].message).toContain('Did you mean "reverse_proxy"?');
+    for (const name of ['rout', 'rse', 'tlss', 'respond-plugin', 'respónd', 'my_handler']) {
+      const [diagnostic] = lint(site(`\t${name}`));
+      expect(diagnostic.message).not.toContain('Did you mean');
+      expect(diagnostic.data).toBeUndefined();
+    }
+  });
+
+  it('suggests only directives valid in the current block and skips configured plugins', () => {
+    const [invalidHere] = lint(site('\thandle {\n\t\ttlsx\n\t}'));
+    expect(invalidHere.message).not.toContain('Did you mean');
+    expect(lint(site('\tphp_serve'))[0].message).not.toContain('Did you mean');
+    expect(lintCodes(site('\tphp_server'))).toEqual([]);
+    expect(codes(lint(site('\tcustom_handler'), { ignoredDirectives: ['custom_handler'] }))).toEqual([]);
   });
 
   it('accepts the directives and global options of common plugins', () => {

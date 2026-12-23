@@ -4,6 +4,10 @@ All notable changes to this extension are documented here. The format follows [K
 
 ## [Unreleased]
 
+### Added
+
+- Suggest the nearest valid directive for conservative, unambiguous typos such as `reverse_proxi`, with a quick fix that changes only the directive token. Plugin/custom names, short names, ties and directives invalid in the current block are not suggested.
+
 ### Changed
 
 - Document the public quality evidence and stable release policy: changes accumulate on `main`, releases are limited to Mondays and at most one per week, CI, CodeQL, corpus, and upstream drift checks must pass, and only a disclosed CVE or critical crash may bypass the cadence. No pre-release channel is configured.
