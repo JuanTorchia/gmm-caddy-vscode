@@ -91,6 +91,18 @@ suite('caddyfile extension', () => {
     assert.strictEqual(doc.lineAt(2).text, '\t\tprotocols tls1.2');
   });
 
+  test('suggests and fixes a misspelled directive without touching the line', async () => {
+    const doc = await untitled('example.com {\n\treverse_proxi app:8080 # keep\n}\n');
+    const diagnostics = await waitFor(() => vscode.languages.getDiagnostics(doc.uri), (items) => items.some((item) => codeOf(item) === 'unknown-directive'));
+    const diagnostic = diagnostics.find((item) => codeOf(item) === 'unknown-directive')!;
+    assert.ok(diagnostic.message.includes('Did you mean "reverse_proxy"?'));
+    const actions = await vscode.commands.executeCommand<vscode.CodeAction[]>('vscode.executeCodeActionProvider', doc.uri, diagnostic.range);
+    const fix = actions.find((action) => action.kind?.value === 'quickfix');
+    assert.ok(fix?.edit, 'no directive typo quick fix offered');
+    await vscode.workspace.applyEdit(fix.edit);
+    assert.strictEqual(doc.lineAt(1).text, '\treverse_proxy app:8080 # keep');
+  });
+
   test('completes, hovers, outlines and formats', async () => {
     const doc = await untitled('{\n\temail a@b.c\n}\n\nexample.com {\n\t\n\t@api path /api/*\n\treverse_proxy @api app:8080\n}\n');
     const completions = await waitFor(

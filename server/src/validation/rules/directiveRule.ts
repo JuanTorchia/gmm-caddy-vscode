@@ -3,6 +3,7 @@ import { BlockContext } from '../../catalog/context';
 import { isPluginDirective, isPluginGlobalOption, isPluginSubdirective } from '../../catalog/plugins';
 import { nameOf, Statement } from '../../parser/ast';
 import { walk } from '../../parser/parser';
+import { suggestDirective } from '../directiveSuggestion';
 import { Codes, diagnostic, Rule, RuleContext, withQuickFix } from './shared';
 
 /**
@@ -62,9 +63,14 @@ function checkDirective(context: RuleContext, statement: Statement, where: Block
       return [diagnostic(range, `"${name}" is a global option: move it to the global options block at the top of the Caddyfile ({ ${name} … }).`, Codes.notAllowedHere)];
     }
     if (isPluginDirective(name) || !reportUnknown(context, name)) return [];
-    return [
-      diagnostic(range, `Unknown directive "${name}". It is not part of Caddy ${context.catalog.caddyVersion}; ignore this if a plugin provides it.`, Codes.unknownDirective, DiagnosticSeverity.Warning),
-    ];
+    const suggestion = suggestDirective(name, context.catalog, where);
+    const message = suggestion
+      ? `Unknown directive "${name}". Did you mean "${suggestion}"? It is not part of Caddy ${context.catalog.caddyVersion}; ignore this if a plugin provides it.`
+      : `Unknown directive "${name}". It is not part of Caddy ${context.catalog.caddyVersion}; ignore this if a plugin provides it.`;
+    const unknown = diagnostic(range, message, Codes.unknownDirective, DiagnosticSeverity.Warning);
+    return suggestion
+      ? [withQuickFix(unknown, { title: `Replace with ${suggestion}`, range, newText: suggestion })]
+      : [unknown];
   }
   const diagnostics: Diagnostic[] = [];
   if (info.deprecated) {

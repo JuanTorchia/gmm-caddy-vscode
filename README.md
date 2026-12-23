@@ -80,7 +80,7 @@ Every feature has a small project you can open locally in [`examples/`](examples
 | Option or directive in the wrong place | Error | `email` inside a site, `reverse_proxy` in the global options, `tls`/`log`/`bind`/`handle_errors` inside `handle` or `route`, `copy_response` outside `handle_response` |
 | Named matchers | Error | `respond @missing 404` with no `@missing` in scope, `@api` defined twice in one block, `@api /path` (a path, not a matcher name), `@api` with no condition |
 | Snippets and named routes | Error / Warning | `invoke api` with no `&(api)`, a snippet or named route defined twice, `import securty` with no such snippet or file |
-| Unknown directive, global option, subdirective or matcher | Warning | `wp_cache`, `file_server { browze }` — they may come from a plugin; list yours in `caddy.validate.ignoredDirectives`. The directives and options of common plugins (FrankenPHP, Mercure, crowdsec, `rate_limit`, caddy-security, …) are known |
+| Unknown directive, global option, subdirective or matcher | Warning | `reverse_proxi` → suggests and can replace it with `reverse_proxy`; plugin names such as `wp_cache` may be listed in `caddy.validate.ignoredDirectives`. The directives and options of common plugins (FrankenPHP, Mercure, crowdsec, `rate_limit`, caddy-security, …) are known |
 | Local snippet arguments | Warning | `import greet hello` when `(greet)` uses `{args[1]}`, or `{args.0}` instead of `{args[0]}` |
 | Unknown `{http.request.*}` placeholder | Warning | `{http.request.hots}` (Caddy silently replaces it with nothing) |
 | Renamed directive | Information | `basicauth` → quick fix to `basic_auth` |
