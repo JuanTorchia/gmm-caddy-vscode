@@ -1,0 +1,28 @@
+setupAgentStartupPolicy: wait-for-setup
+
+scripts:
+  setup: npm ci && npm ci --legacy-peer-deps --prefix client && npm ci --legacy-peer-deps --prefix server
+  archive: rm -rf client/out server/out out test/integration/out .vscode-test coverage .cache *.vsix *.tsbuildinfo
+
+commands:
+  - name: build
+    description: Bundle the VS Code client and language server with esbuild
+    command: npm run build
+  - name: compile
+    description: Type-check the TypeScript projects
+    command: npm run compile
+  - name: lint
+    description: Run ESLint and check VS Code type compatibility
+    command: npm run lint
+  - name: test:unit
+    description: Run the Jest unit test suite
+    command: npm run test:unit
+  - name: test
+    description: Run unit and VS Code integration tests
+    command: npm test
+  - name: package:check
+    description: Verify VSIX package contents against the allowlist
+    command: npm run package:check
+  - name: docs:settings:check
+    description: Verify generated README settings documentation is up to date
+    command: npm run docs:settings:check
