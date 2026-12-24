@@ -68,7 +68,7 @@ gh run list --workflow catalog-drift.yml --branch main --limit 1
 4. On the exact `main` commit to tag, run the pinned Caddy corpus check, confirm CI and CodeQL succeeded, trigger Catalog drift, and confirm both drift checks passed.
 5. Push the `vX.Y.Z` tag for that commit. Do not publish from a local machine.
 
-`publish.yml` publishes to the VS Code Marketplace with `vsce --azure-credential` using Microsoft Entra OIDC, then creates the GitHub release from that version's changelog section. `publish-openvsx.yml` publishes the tagged version to Open VSX with trusted publishing. `publish-npm.yml` publishes the language server to npm as `caddyfile-language-server`, with the same version as the extension. The workflows rebuild, test, package, and inspect the extension before their publishing steps.
+`publish.yml` publishes to the VS Code Marketplace with `vsce --azure-credential` using Microsoft Entra OIDC, then creates the GitHub release from that version's changelog section. `publish-openvsx.yml` publishes the tagged version to Open VSX with trusted publishing. `publish-npm.yml` publishes the language server to npm as `caddyfile-language-server`, with the same version as the extension, when the repository variable `NPM_PUBLISH` is `true`. The workflows rebuild, test, package, and inspect the extension before their publishing steps.
 
 ## One-time setup before the first release
 
@@ -83,5 +83,11 @@ gh run list --workflow catalog-drift.yml --branch main --limit 1
   npm publish ./out/npm --access public --tag next
   ```
 
-  Then open the package settings on npmjs.com and add a GitHub Actions trusted publisher: owner `JuanTorchia`, repository `gmm-caddy-vscode`, workflow `publish-npm.yml`, no environment, with `npm publish` allowed. Later versions are published by the tag. Until this is done `publish-npm.yml` fails without affecting the other registries; afterwards, run it manually with the tag it missed.
+  Then open the package settings on npmjs.com and add a GitHub Actions trusted publisher: owner `JuanTorchia`, repository `gmm-caddy-vscode`, workflow `publish-npm.yml`, no environment, with `npm publish` allowed. Once the trusted publisher is saved, turn on the workflow:
+
+  ```bash
+  gh variable set NPM_PUBLISH --body true
+  ```
+
+  Later versions are published by the tag. `publish-npm.yml` is skipped, for tags and manual runs, while `NPM_PUBLISH` is not `true`. After setting it, publish a tag that was skipped with `gh workflow run publish-npm.yml -f tag=vX.Y.Z`.
 - **Repository**: make it public (CodeQL and dependency review only run on public repositories).
