@@ -43,12 +43,14 @@ const astCache = documentState.astCache;
 
 let settings: ServerSettings = DEFAULT_SETTINGS;
 let hasConfigurationCapability = false;
+let canRegisterConfigurationChanges = false;
 let workspaceRoots: readonly string[] = [];
 
 const pipeline = new DocumentPipeline(connection, documentState, () => ({ settings, workspaceRoots }));
 
 connection.onInitialize((params: InitializeParams): InitializeResult => {
   hasConfigurationCapability = Boolean(params.capabilities.workspace?.configuration);
+  canRegisterConfigurationChanges = Boolean(params.capabilities.workspace?.didChangeConfiguration?.dynamicRegistration);
   workspaceRoots = (params.workspaceFolders ?? [])
     .map((folder) => uriToPath(folder.uri))
     .filter((root): root is string => root !== undefined);
@@ -70,7 +72,8 @@ connection.onInitialize((params: InitializeParams): InitializeResult => {
 });
 
 connection.onInitialized(() => {
-  if (hasConfigurationCapability) {
+  // Clients without dynamic registration may reject the request, which would end the process.
+  if (canRegisterConfigurationChanges) {
     void connection.client.register(DidChangeConfigurationNotification.type, undefined);
   }
   void refreshSettings().then(() => documents.all().forEach((doc) => pipeline.revalidate(doc)));

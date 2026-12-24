@@ -328,6 +328,8 @@
     "catalog:check": "node scripts/generate-catalog.cjs --check",
     "package": "vsce package --no-dependencies",
     "package:check": "node scripts/check-vsix-contents.cjs",
+    "npm:build": "npm run build:server && node scripts/build-npm-package.cjs",
+    "npm:check": "node scripts/check-npm-package.cjs",
     "tls:generate": "node scripts/generate-tls-profiles.cjs",
     "tls:check": "node scripts/generate-tls-profiles.cjs --check",
     "tlds:generate": "node scripts/generate-tlds.cjs",

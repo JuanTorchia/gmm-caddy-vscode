@@ -35,6 +35,8 @@ VSCODE_VERSION=1.110.0 xvfb-run -a npm run test:integration
 VSCODE_VERSION=stable xvfb-run -a npm run test:integration
 npx vsce package --no-dependencies
 npm run package:check
+npm run npm:build
+npm run npm:check
 ```
 
 With network access, reproduce the upstream drift checks with:
@@ -66,10 +68,20 @@ gh run list --workflow catalog-drift.yml --branch main --limit 1
 4. On the exact `main` commit to tag, run the pinned Caddy corpus check, confirm CI and CodeQL succeeded, trigger Catalog drift, and confirm both drift checks passed.
 5. Push the `vX.Y.Z` tag for that commit. Do not publish from a local machine.
 
-`publish.yml` publishes to the VS Code Marketplace with `vsce --azure-credential` using Microsoft Entra OIDC, then creates the GitHub release from that version's changelog section. `publish-openvsx.yml` publishes the tagged version to Open VSX with trusted publishing. The workflows rebuild, test, package, and inspect the extension before their publishing steps.
+`publish.yml` publishes to the VS Code Marketplace with `vsce --azure-credential` using Microsoft Entra OIDC, then creates the GitHub release from that version's changelog section. `publish-openvsx.yml` publishes the tagged version to Open VSX with trusted publishing. `publish-npm.yml` publishes the language server to npm as `caddyfile-language-server`, with the same version as the extension. The workflows rebuild, test, package, and inspect the extension before their publishing steps.
 
 ## One-time setup before the first release
 
 - **Marketplace**: in the repository, create the `marketplace` environment with variables `AZURE_CLIENT_ID` and `AZURE_TENANT_ID`, and add a federated credential for `repo:JuanTorchia/gmm-caddy-vscode:environment:marketplace` to the Entra app that has publish rights on the `gmm` publisher (the same app as gmm-nginx-vscode and gmm-apache-vscode). Run the `Check Marketplace authentication` workflow (manual) to verify it.
 - **Open VSX**: register this repository as a trusted publisher for the `gmm` namespace on open-vsx.org.
+- **npm**: trusted publishing can only be configured for a package that already exists, so its first version is published by hand with an npm account that has 2FA. From a clean checkout of `main` with dependencies installed:
+
+  ```bash
+  npm login
+  npm run npm:build -- 0.4.5-next.0
+  npm run npm:check
+  npm publish ./out/npm --access public --tag next
+  ```
+
+  Then open the package settings on npmjs.com and add a GitHub Actions trusted publisher: owner `JuanTorchia`, repository `gmm-caddy-vscode`, workflow `publish-npm.yml`, no environment, with `npm publish` allowed. Later versions are published by the tag. Until this is done `publish-npm.yml` fails without affecting the other registries; afterwards, run it manually with the tag it missed.
 - **Repository**: make it public (CodeQL and dependency review only run on public repositories).

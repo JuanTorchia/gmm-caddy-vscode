@@ -1,0 +1,36 @@
+{
+  "name": "caddyfile-language-server",
+  "version": "0.0.0",
+  "description": "Caddyfile language server (LSP over stdio): diagnostics, completion, hover docs, formatting, navigation and TLS checks for Neovim, Helix and other editors.",
+  "author": "Juan Torchia",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/JuanTorchia/gmm-caddy-vscode.git",
+    "directory": "npm"
+  },
+  "bugs": {
+    "url": "https://github.com/JuanTorchia/gmm-caddy-vscode/issues"
+  },
+  "homepage": "https://github.com/JuanTorchia/gmm-caddy-vscode#other-editors-neovim-helix-zed",
+  "keywords": [
+    "caddy",
+    "caddyfile",
+    "language-server",
+    "lsp",
+    "linter",
+    "formatter",
+    "neovim",
+    "helix"
+  ],
+  "engines": {
+    "node": ">=22.0.0"
+  },
+  "bin": {
+    "caddyfile-language-server": "bin/caddyfile-language-server.js"
+  },
+  "files": [
+    "bin/",
+    "server.js"
+  ]
+}

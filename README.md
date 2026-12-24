@@ -216,6 +216,79 @@ This table mirrors the `contributes.configuration` entries in [`package.json`](p
 | `caddy.trace.server` | `"off"` | Controls LSP message tracing. Set to `messages` or `verbose` to debug language server communication. |
 <!-- settings:end -->
 
+## Other editors: Neovim, Helix, Zed
+
+The language server is also packaged for npm as `caddyfile-language-server`, with the Caddy catalog and TLS data bundled. It runs on Node.js 22 or newer and speaks LSP over stdio:
+
+```bash
+npm install -g caddyfile-language-server
+caddyfile-language-server --stdio   # started by the editor, not by hand
+```
+
+The first npm version is published after extension 0.4.4. If npm cannot find the package yet, install it from a clone of this repository:
+
+```bash
+npm ci && npm ci --prefix server
+npm run npm:build
+npm install -g "$(npm pack ./out/npm --silent)"
+```
+
+Settings are the `caddy.*` entries of the [table above](#settings), as nested objects under `caddy`. Entries about CertView, the `caddy` executable, tracing and the rating prompt belong to the VS Code extension. The examples turn off the CertView CodeLens because its command only exists in VS Code. Certificate hovers still show an **Open in CertView** link that does nothing in other editors.
+
+### Neovim
+
+Needs Neovim 0.11 or newer. Tested with 0.13.0. Add this to `init.lua`:
+
+```lua
+vim.filetype.add({
+  extension = { caddy = 'caddyfile', caddyfile = 'caddyfile', Caddyfile = 'caddyfile' },
+  filename = { Caddyfile = 'caddyfile' },
+  pattern = { ['Caddyfile[.-].*'] = 'caddyfile' },
+})
+
+vim.lsp.config('caddyfile', {
+  cmd = { 'caddyfile-language-server', '--stdio' },
+  filetypes = { 'caddyfile' },
+  root_markers = { '.git' },
+  settings = {
+    caddy = {
+      certView = { codeLens = false },
+      validate = { ignoredDirectives = {} }, -- names from your Caddy plugins
+    },
+  },
+})
+vim.lsp.enable('caddyfile')
+
+-- Neovim 0.11 and newer hide inline diagnostics by default.
+vim.diagnostic.config({ virtual_text = true })
+```
+
+`:checkhealth vim.lsp` shows whether the server is attached. Format with `:lua vim.lsp.buf.format()`.
+
+### Helix
+
+Tested with Helix 25.07.1, which already knows the `caddyfile` language. Add this to `~/.config/helix/languages.toml`:
+
+```toml
+[language-server.caddyfile-language-server]
+command = "caddyfile-language-server"
+args = ["--stdio"]
+
+[language-server.caddyfile-language-server.config.caddy]
+certView = { codeLens = false }
+validate = { ignoredDirectives = [] } # names from your Caddy plugins
+
+[[language]]
+name = "caddyfile"
+language-servers = ["caddyfile-language-server"]
+```
+
+`hx --health caddyfile` shows whether Helix finds the command. Helix formats Caddyfiles with `caddy fmt` by default, and that needs the `caddy` binary.
+
+### Zed
+
+Zed cannot run this server today. It only starts language servers that are built in or registered by an extension, and settings alone cannot add one. The [Caddyfile extension](https://github.com/nusnewob/caddyfile-zed) in the Zed registry provides syntax highlighting and registers no language server.
+
 ## FAQ and troubleshooting
 
 **Why is a plugin directive reported as unknown?** Add the directive, option,
