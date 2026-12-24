@@ -68,7 +68,7 @@ async function exerciseServer(command, tempDir) {
     textDocument: { uri },
     position: { line: 2, character: 2 },
   });
-  assert.match(JSON.stringify(hover), /caddyserver\.com/);
+  assert.ok(hover?.contents.value.includes('respond'));
   const edits = await connection.sendRequest('textDocument/formatting', {
     textDocument: { uri },
     options: { tabSize: 4, insertSpaces: false },
