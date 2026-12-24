@@ -7,10 +7,15 @@ All notable changes to this extension are documented here. The format follows [K
 ### Added
 
 - Suggest the nearest valid directive for conservative, unambiguous typos such as `reverse_proxi`, with a quick fix that changes only the directive token. Plugin/custom names, short names, ties and directives invalid in the current block are not suggested.
+- Package the language server for npm as `caddyfile-language-server`, a self-contained `--stdio` command for editors other than VS Code. The README has setup examples for Neovim and Helix and explains why Zed cannot run it yet.
 
 ### Changed
 
 - Document the public quality evidence and stable release policy: changes accumulate on `main`, releases are limited to Mondays and at most one per week, CI, CodeQL, corpus, and upstream drift checks must pass, and only a disclosed CVE or critical crash may bypass the cadence. No pre-release channel is configured.
+
+### Fixed
+
+- Register for configuration changes only when the editor supports dynamic registration, as the LSP specification requires. VS Code supports it, so nothing changes there.
 
 ### Security
 

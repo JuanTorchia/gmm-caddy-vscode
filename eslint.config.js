@@ -108,7 +108,7 @@ module.exports = [
 
   // Repository maintenance scripts run in Node.js but are not extension runtime code.
   {
-    files: ['scripts/**/*.cjs'],
+    files: ['scripts/**/*.cjs', 'npm/bin/*.js'],
     languageOptions: {
       ecmaVersion: 2022,
       globals: {

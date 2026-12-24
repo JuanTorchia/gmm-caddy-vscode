@@ -83,6 +83,12 @@ jobs:
       - name: Inspect package contents
         run: npm run package:check
 
+      - name: Build the standalone npm package
+        run: npm run npm:build
+
+      - name: Install the npm package and run an LSP session
+        run: npm run npm:check
+
       - name: Retain reviewed VSIX
         if: matrix.os == 'ubuntu-latest'
         uses: actions/upload-artifact@v7
