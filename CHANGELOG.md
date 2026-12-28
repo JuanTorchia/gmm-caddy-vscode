@@ -4,23 +4,16 @@ All notable changes to this extension are documented here. The format follows [K
 
 ## [Unreleased]
 
+## [0.5.0] - 2026-12-28
+
 ### Added
 
-- Suggest the nearest valid directive for conservative, unambiguous typos such as `reverse_proxi`, with a quick fix that changes only the directive token. Plugin/custom names, short names, ties and directives invalid in the current block are not suggested.
-- Package the language server for npm as `caddyfile-language-server`, a self-contained `--stdio` command for editors other than VS Code. The README has setup examples for Neovim and Helix and explains why Zed cannot run it yet.
+- Suggest the correct name for a misspelled directive. `reverse_proxi` now reports `Did you mean "reverse_proxy"?`, with a quick fix that replaces only the directive name. There is no suggestion when the name is very short, when two directives are equally close, or when the match is not allowed in that block, so custom plugin directives are rarely mistaken for typos.
+- Use the language server in Neovim and Helix. It can now be built as a standalone `caddyfile-language-server` command, and the README has the build steps and a tested configuration for each editor. The package is not on npm yet.
 
 ### Changed
 
-- Document the public quality evidence and stable release policy: changes accumulate on `main`, releases are limited to Mondays and at most one per week, CI, CodeQL, corpus, and upstream drift checks must pass, and only a disclosed CVE or critical crash may bypass the cadence. No pre-release channel is configured.
-- New extension icon, part of the shared GMM icon set.
-
-### Fixed
-
-- Register for configuration changes only when the editor supports dynamic registration, as the LSP specification requires. VS Code supports it, so nothing changes there.
-
-### Security
-
-- Update the transitive development resolutions for `parse5` and `semver` to versions that address the current npm audit advisories. Runtime dependencies are unchanged.
+- New extension icon, matching the other GMM extensions.
 
 ## [0.4.4] - 2026-12-21
 
