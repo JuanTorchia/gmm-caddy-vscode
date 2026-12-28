@@ -19,7 +19,7 @@ const path = require('node:path');
 const zlib = require('node:zlib');
 
 const CADDY_TAG = 'v2.11.9';
-const WEBSITE_COMMIT = 'fef9d0c271efaaac54f69be5e75a360701150ac0';
+const WEBSITE_COMMIT = '8c1530b194838c547df64f429581d43e29139820';
 const DOCS_URL = 'https://caddyserver.com/docs/';
 const WEBSITE_RAW = `https://raw.githubusercontent.com/caddyserver/website/${WEBSITE_COMMIT}/src/docs/markdown/`;
 const CADDY_TARBALL = `https://codeload.github.com/caddyserver/caddy/tar.gz/refs/tags/${CADDY_TAG}`;
