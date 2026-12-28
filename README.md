@@ -225,14 +225,6 @@ npm install -g caddyfile-language-server
 caddyfile-language-server --stdio   # started by the editor, not by hand
 ```
 
-The first npm version is published after extension 0.4.4. If npm cannot find the package yet, install it from a clone of this repository:
-
-```bash
-npm ci && npm ci --prefix server
-npm run npm:build
-npm install -g "$(npm pack ./out/npm --silent)"
-```
-
 Settings are the `caddy.*` entries of the [table above](#settings), as nested objects under `caddy`. Entries about CertView, the `caddy` executable, tracing and the rating prompt belong to the VS Code extension. The examples turn off the CertView CodeLens because its command only exists in VS Code. Certificate hovers still show an **Open in CertView** link that does nothing in other editors.
 
 ### Neovim
