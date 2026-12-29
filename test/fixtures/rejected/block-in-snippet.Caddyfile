@@ -1,0 +1,7 @@
+(api) {
+	handle /x { respond ok }
+}
+
+:8080 {
+	import api
+}

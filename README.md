@@ -74,13 +74,17 @@ Every feature has a small project you can open locally in [`examples/`](examples
 | --- | --- | --- |
 | Unbalanced braces, unterminated strings, broken heredocs | Error | `example.com {` never closed, `<<END!` |
 | Global options block not first | Error | A `{ … }` block after a site |
-| Site addresses Caddy cannot parse | Error | `example.com{`, `a.com,b.com`, a directive used as an address, a second site without braces |
+| Site addresses Caddy cannot parse | Error | `example.com{`, `a.com,b.com`, a directive used as an address, a second site without braces, `http://example.com:443` |
+| Blocks on one line | Error | `handle /x { respond ok }`, `handle /x {}`, a `}` on the line of a site's last directive |
+| Upstream addresses | Error | `https://api.example.com/v1`, `http://a https://b`, `ws://app`, `app:80;`, and `localhost:8080/api`, which Caddy accepts and then answers with 502 |
+| Missing or invalid arguments | Error | `handle /a/* /b/*`, `health_interval 10`, `redir /new`, `redir https://example.com 200ok`, `email` with no address |
 | Duplicate site addresses | Error | `example.com` in two site blocks (unless `bind` separates them) |
 | Conflicting `client_auth` | Error | `example.com` and `example.com:443`, or `example.com/admin*` and `example.com/public/*`, with different `client_auth` (Caddy 2.11.9 rejects it) |
 | Option or directive in the wrong place | Error | `email` inside a site, `reverse_proxy` in the global options, `tls`/`log`/`bind`/`handle_errors` inside `handle` or `route`, `copy_response` outside `handle_response` |
 | Named matchers | Error | `respond @missing 404` with no `@missing` in scope, `@api` defined twice in one block, `@api /path` (a path, not a matcher name), `@api` with no condition |
 | Snippets and named routes | Error / Warning | `invoke api` with no `&(api)`, a snippet or named route defined twice, `import securty` with no such snippet or file |
 | Unknown directive, global option, subdirective or matcher | Warning | `reverse_proxi` → suggests and can replace it with `reverse_proxy`; plugin names such as `wp_cache` may be listed in `caddy.validate.ignoredDirectives`. The directives and options of common plugins (FrankenPHP, Mercure, crowdsec, `rate_limit`, caddy-security, …) are known |
+| Unknown encoding, load balancing policy, log output or log format | Warning | `lb_policy roundrobin`, `encode brotli`; names from plugins may be listed in `caddy.validate.ignoredDirectives` |
 | Local snippet arguments | Warning | `import greet hello` when `(greet)` uses `{args[1]}`, or `{args.0}` instead of `{args[0]}` |
 | Unknown `{http.request.*}` placeholder | Warning | `{http.request.hots}` (Caddy silently replaces it with nothing) |
 | Renamed directive | Information | `basicauth` → quick fix to `basic_auth` |

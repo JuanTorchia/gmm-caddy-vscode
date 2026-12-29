@@ -1,0 +1,21 @@
+:8080 { # a comment may follow the brace
+	handle /empty {
+	}
+	handle /x {
+		respond "{" 200
+	}
+}
+
+:8081 { }
+
+&(inline) {
+	handle { respond ok }
+}
+
+(wrap) {
+	{block}
+}
+
+:8082 {
+	import wrap { respond ok }
+}

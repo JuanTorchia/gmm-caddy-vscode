@@ -1,0 +1,11 @@
+:8080 {
+	reverse_proxy /a/* app:80 http://b:80 http://c:8001-8003
+	reverse_proxy /b/* unix//run/app.sock unix/run/app.sock
+	reverse_proxy /c/* unix+h2c//run/app.sock h2c://c:80
+	reverse_proxy /d/* tcp/localhost:9000 tcp4/localhost:9000 //localhost:9000
+	reverse_proxy /e/* [::1]:80 ::1 [::1] app: app
+	reverse_proxy /f/* {http.vars.upstream} app:{port} {$UPSTREAM:app:80}
+	reverse_proxy * HTTPS://app {
+		to https://b:8443
+	}
+}

@@ -1,0 +1,7 @@
+{
+	grace_period 10
+}
+
+:8080 {
+	respond ok
+}

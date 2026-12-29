@@ -1,7 +1,7 @@
 import { Diagnostic, DiagnosticSeverity, Range } from 'vscode-languageserver-types';
 import { Catalog } from '../../catalog/catalog';
 import { ContextResolver } from '../../catalog/context';
-import { CaddyDocument } from '../../parser/ast';
+import { CaddyDocument, Statement, Token } from '../../parser/ast';
 import { PathResolver } from '../../navigation/pathResolver';
 import { TlsProfileName } from '../tls/profiles';
 import { CertificateOptions, DEFAULT_CERTIFICATE_OPTIONS } from '../../certificates/options';
@@ -81,6 +81,10 @@ export const Codes = {
   unknownPlaceholder: 'unknown-placeholder',
   missingSnippetArgument: 'missing-snippet-argument',
   deprecatedSnippetArgument: 'deprecated-snippet-argument',
+  invalidUpstream: 'invalid-upstream',
+  invalidArgument: 'invalid-argument',
+  missingArgument: 'missing-argument',
+  unknownModule: 'unknown-module',
   clientAuthConflict: 'client-auth-conflict',
   tlsWeakProtocol: 'tls-weak-protocol',
   tlsProtocolNotInProfile: 'tls-protocol-not-in-profile',
@@ -143,4 +147,14 @@ export function withQuickFix(target: Diagnostic, fix: QuickFix): Diagnostic {
 /** Values Caddy only knows at run time or after import: placeholders and environment variables. */
 export function isDynamic(value: string): boolean {
   return /\{[^}]*\}/.test(value);
+}
+
+export function argumentsOf(statement: Statement): readonly Token[] {
+  return statement.tokens.slice(1);
+}
+
+/** Arguments after the matcher, which Caddy takes from the first one: `*`, a path or `@name`. */
+export function withoutMatcher(args: readonly Token[]): readonly Token[] {
+  const first = args[0]?.value ?? '';
+  return first === '*' || first.startsWith('/') || first.startsWith('@') ? args.slice(1) : args;
 }

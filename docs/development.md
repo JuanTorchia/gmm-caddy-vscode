@@ -20,7 +20,7 @@ Press F5 in VS Code with the repository open, or package with `npm run package`.
 | `npm run test:unit` | Jest: tokenizer, parser, catalog, every rule, providers, formatter, real-world corpus |
 | `npm run test:integration` | VS Code integration tests (`xvfb-run -a` on Linux) |
 | `npm run package:check` | Inspects the VSIX against an allowlist and size ceiling |
-| `scripts/check-with-caddy.sh` | Runs `caddy adapt` and `caddy fmt` of the `caddy:2` image over the corpus (Docker) |
+| `scripts/check-with-caddy.sh` | Runs `caddy adapt` and `caddy fmt` of the `caddy:2.11.9` image over the corpus, and checks that Caddy rejects `rejected` and answers 502 with `bad-gateway` (Docker; also in CI) |
 
 ## Test corpus
 
@@ -31,6 +31,9 @@ Every Caddyfile under `test/fixtures/valid` passes `caddy adapt` of Caddy v2.11.
 | `valid/adapt` | The Caddyfile half of every `caddytest/integration/caddyfile_adapt/*.caddyfiletest` of Caddy v2.11.9 that adapts with the stock image (Apache-2.0), with the `testdata` files they import |
 | `valid/docs` | Every ```` ```caddy ```` example of the pinned caddyserver.com docs that adapts on its own |
 | `valid/projects` | Caddyfiles shipped by Hoppscotch, Authelia, authentik, caddyserver.com (its own site) and Pi-hole |
+| `valid/arguments` | Hand-written: the accepted side of the block, upstream and argument rules |
+| `rejected` | One mistake per file that `caddy adapt` rejects; `test/validator/caddyParity.test.ts` lists the expected diagnostic of each |
+| `bad-gateway` | Upstreams that `caddy adapt` accepts but that answer 502 to every request |
 | `plugins` | Caddyfiles that need plugins: FrankenPHP and symfony-docker use only known plugins and get no diagnostics; the caddyserver.com demo gets only warnings |
 | `caddy-fmt` | `caddy fmt` output for the corpus files it rewrites without changing the line count |
 | `mozilla` | A site per Mozilla profile (guideline 6.0) |

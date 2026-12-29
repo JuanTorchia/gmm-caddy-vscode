@@ -1,0 +1,5 @@
+:8080 {
+	handle /a/* /b/* {
+		respond ok
+	}
+}

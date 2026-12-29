@@ -43,7 +43,7 @@ describe('security lint', () => {
 
   it('reports upstreams taken from the Host header', () => {
     expect(codes(lint('example.com {\n\treverse_proxy {host}:8080\n}\n'))).toEqual(['sec-proxy-host-placeholder']);
-    expect(codes(lint('example.com {\n\treverse_proxy {\n\t\tto http://{http.request.host}\n\t}\n}\n'))).toEqual(['sec-proxy-host-placeholder']);
+    expect(codes(lint('example.com {\n\treverse_proxy {\n\t\tto {http.request.host}:8080\n\t}\n}\n'))).toEqual(['sec-proxy-host-placeholder']);
     expect(codes(lint('example.com {\n\treverse_proxy {upstream}\n}\n'))).toEqual([]);
   });
 

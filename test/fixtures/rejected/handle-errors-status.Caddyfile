@@ -1,0 +1,5 @@
+:8080 {
+	handle_errors foo {
+		respond ok
+	}
+}
