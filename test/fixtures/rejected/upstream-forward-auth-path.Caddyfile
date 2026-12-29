@@ -1,0 +1,5 @@
+:8080 {
+	forward_auth http://auth:9091/verify {
+		uri /
+	}
+}

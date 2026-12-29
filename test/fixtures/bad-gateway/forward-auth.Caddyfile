@@ -1,0 +1,5 @@
+:8080 {
+	forward_auth localhost:9000/verify {
+		uri /
+	}
+}

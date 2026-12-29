@@ -1,5 +1,8 @@
 import { Diagnostic } from 'vscode-languageserver-types';
+import { ContextResolver } from '../../catalog/context';
 import { nameOf, Statement } from '../../parser/ast';
+import { isParseTimePlaceholder } from '../expansion';
+import { isEmptyBracePair } from './blockRule';
 import { Codes, diagnostic, Rule } from './shared';
 
 /**
@@ -12,6 +15,7 @@ export const structureRule: Rule = ({ document, contexts, catalog }) => {
   if (contexts.shape === 'fragment') return diagnostics;
 
   let seenBlock = false;
+  const ports = listenerPorts(contexts);
   const siteKeys = new Map<string, Statement>();
   const snippets = new Set<string>();
   const routes = new Set<string>();
@@ -34,7 +38,7 @@ export const structureRule: Rule = ({ document, contexts, catalog }) => {
         routes.add(role.name);
         break;
       case 'site':
-        diagnostics.push(...checkSite(statement, role.addresses, siteKeys, contexts.shape === 'config'));
+        diagnostics.push(...checkSite(statement, role.addresses, siteKeys, contexts.shape === 'config', ports));
         if (statement.tokens.length === 1 && catalog.directive(nameOf(statement)) && contexts.shape === 'config') {
           diagnostics.push(diagnostic(statement.tokens[0].range, `"${nameOf(statement)}" is a directive, not a site address: directives must be inside a site block.`, Codes.siteAddress));
         }
@@ -49,12 +53,15 @@ function checkSite(
   statement: Statement,
   addresses: readonly Statement['tokens'][number][],
   siteKeys: Map<string, Statement>,
-  needsBlock: boolean
+  needsBlock: boolean,
+  ports: ListenerPorts | undefined
 ): Diagnostic[] {
   const diagnostics: Diagnostic[] = [];
   for (const token of statement.tokens) {
     if (token.quote !== undefined) continue;
-    if (token.value.startsWith('@')) {
+    if (isEmptyBracePair(token)) {
+      diagnostics.push(diagnostic(token.range, 'Caddy reads "{}" as a site address, not as an empty block: put "{" and "}" on separate lines.', Codes.siteAddress));
+    } else if (token.value.startsWith('@')) {
       diagnostics.push(diagnostic(token.range, `Matchers must be defined inside a site block; "${token.value}" is outside any site.`, Codes.notAllowedHere));
     } else if (token.value.length > 1 && token.value.endsWith('{')) {
       diagnostics.push(diagnostic(token.range, `Site addresses cannot end with a curly brace: put a space before the "{".`, Codes.siteAddress));
@@ -73,6 +80,13 @@ function checkSite(
     );
     return diagnostics;
   }
+  for (const address of ports ? addresses : []) {
+    const [, scheme, port] = /^(https?):\/\/[^/{]*:(\d+)(?:\/|$)/.exec(address.value) ?? [];
+    if (scheme && port === (scheme === 'http' ? ports?.https : ports?.http)) {
+      const other = scheme === 'http' ? 'HTTPS' : 'HTTP';
+      diagnostics.push(diagnostic(address.range, `"${address.value}" mixes ${scheme}:// with port ${port}, the ${other} port, and Caddy rejects it.`, Codes.siteAddress));
+    }
+  }
   // Sites bound to different interfaces may share an address.
   const bound = (statement.block?.statements ?? []).some((s) => nameOf(s) === 'bind');
   for (const address of bound ? [] : addresses) {
@@ -86,4 +100,16 @@ function checkSite(
   return diagnostics;
 }
 
+interface ListenerPorts {
+  readonly http: string;
+  readonly https: string;
+}
 
+/** The `http_port` and `https_port` in use, or undefined when an import or the environment may set them. */
+function listenerPorts(contexts: ContextResolver): ListenerPorts | undefined {
+  const { statements } = contexts.document;
+  const globals = statements.find((statement) => contexts.get(statement).role.kind === 'global-options');
+  if ((globals?.block?.statements ?? statements).some((statement) => nameOf(statement) === 'import' || isParseTimePlaceholder(nameOf(statement)))) return undefined;
+  const port = (option: string, fallback: string): string => globals?.block?.statements.find((statement) => nameOf(statement) === option)?.tokens[1]?.value ?? fallback;
+  return { http: port('http_port', '80'), https: port('https_port', '443') };
+}

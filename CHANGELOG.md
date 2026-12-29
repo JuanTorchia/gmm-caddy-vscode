@@ -4,6 +4,17 @@ All notable changes to this extension are documented here. The format follows [K
 
 ## [Unreleased]
 
+### Added
+
+- Report configurations that Caddy 2.11.9 rejects and that had no diagnostics:
+  - upstreams of `reverse_proxy`, `php_fastcgi` and `forward_auth` with a path (`https://example.com/base`), mixed or unsupported schemes, a scheme that contradicts the port, or an invalid port;
+  - more than one matcher in `handle`, `route` or `handle_path`, and invalid status codes in `handle_errors`;
+  - blocks written on one line, such as `handle /x { respond ok }`;
+  - missing or invalid arguments in `redir`, `root`, `log`, the `reverse_proxy` subdirectives (`health_interval 10` needs a unit) and global options such as `email` and `grace_period`;
+  - `http://` sites on the HTTPS port and `https://` sites on the HTTP port.
+- Report `reverse_proxy localhost:8080/api`. Caddy accepts it, but answers 502 to every request. The message says where the path goes.
+- Warn about encodings, load balancing policies, log outputs and log formats that are not part of Caddy, such as `lb_policy roundrobin`. Names added by plugins can be listed in `caddy.validate.ignoredDirectives`.
+
 ## [0.5.0] - 2026-12-28
 
 ### Added

@@ -1,0 +1,7 @@
+{
+	https_port 8443
+}
+
+http://example.com:8443 {
+	respond ok
+}

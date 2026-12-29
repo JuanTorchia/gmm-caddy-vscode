@@ -62,6 +62,10 @@ jobs:
       - name: Unit tests
         run: npm run test:unit -- --coverage
 
+      - name: Check the corpus against Caddy
+        if: matrix.os == 'ubuntu-latest'
+        run: scripts/check-with-caddy.sh
+
       - name: Build bundles
         run: npm run build
 

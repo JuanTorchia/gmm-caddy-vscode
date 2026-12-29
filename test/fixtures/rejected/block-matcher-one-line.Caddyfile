@@ -1,0 +1,4 @@
+:8080 {
+	@api { path /api/* }
+	respond @api ok
+}

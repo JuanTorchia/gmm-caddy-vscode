@@ -1,0 +1,5 @@
+:8080 {
+	reverse_proxy https://a {
+		to b:80
+	}
+}

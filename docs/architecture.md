@@ -40,6 +40,9 @@ Each documented syntax block becomes a tree: a block lists its subdirectives (`k
 | Rule | File |
 | --- | --- |
 | Parse errors, global options position, site addresses, duplicate sites, snippets and named routes | `validation/rules/structureRule.ts` |
+| Blocks on one line | `validation/rules/blockRule.ts` |
+| Missing or invalid arguments, unknown encoders, load balancing policies and log modules | `validation/rules/argumentRule.ts` |
+| Upstreams of `reverse_proxy`, `php_fastcgi` and `forward_auth` | `validation/rules/upstreamRule.ts` |
 | Unknown or misplaced directives, options and subdirectives; renamed directives | `validation/rules/directiveRule.ts` |
 | Matcher definitions, names, duplicates and undefined references | `validation/rules/matcherRule.ts` |
 | Snippets and named routes (also in imported files), missing imported files | `validation/rules/importRule.ts` |

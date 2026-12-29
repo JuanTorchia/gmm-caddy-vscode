@@ -16,11 +16,12 @@ function filesUnder(relative: string): string[] {
  * Every file here is accepted by `caddy adapt` of the caddy:2 image (scripts/check-with-caddy.sh):
  * - valid/adapt: the Caddyfile half of Caddy's own adapter tests (caddytest/integration/caddyfile_adapt),
  * - valid/docs: every complete Caddyfile example of the caddyserver.com docs,
- * - valid/projects: Caddyfiles shipped by popular projects (Hoppscotch, Authelia, authentik, caddyserver.com, Pi-hole).
+ * - valid/projects: Caddyfiles shipped by popular projects (Hoppscotch, Authelia, authentik, caddyserver.com, Pi-hole),
+ * - valid/arguments: the accepted side of the block, upstream and argument rules (caddyParity.test.ts).
  * Only the documented deprecation and the TLS and security settings these files test on
  * purpose may produce diagnostics.
  */
-const VALID = [...filesUnder('valid/adapt'), ...filesUnder('valid/docs'), ...filesUnder('valid/projects')];
+const VALID = [...filesUnder('valid/adapt'), ...filesUnder('valid/docs'), ...filesUnder('valid/projects'), ...filesUnder('valid/arguments')];
 
 const LEGACY_ARGS = 'valid/adapt/import_inside_named_route_args.Caddyfile';
 
