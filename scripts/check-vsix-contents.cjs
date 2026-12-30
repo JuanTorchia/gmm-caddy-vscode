@@ -58,13 +58,13 @@ const forbiddenPatterns = [
 // and reports success — which is what it did until this was caught.
 function listPackageContents() {
   if (process.platform === 'win32') {
-    return execSync('npm exec -- vsce ls --no-dependencies', {
+    return execSync('npm exec --call "vsce ls --no-dependencies"', {
       encoding: 'utf8',
       stdio: ['ignore', 'pipe', 'pipe'],
     });
   }
 
-  return execFileSync('npm', ['exec', '--', 'vsce', 'ls', '--no-dependencies'], {
+  return execFileSync('npm', ['exec', '--call', 'vsce ls --no-dependencies'], {
     encoding: 'utf8',
     stdio: ['ignore', 'pipe', 'pipe'],
   });
