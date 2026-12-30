@@ -18,7 +18,10 @@ const packageDir = path.resolve(__dirname, '..', 'out', 'npm');
 
 function installPackage(tempDir) {
   const run = (command, cwd) => execSync(command, { cwd, encoding: 'utf8', stdio: ['ignore', 'pipe', 'inherit'] });
-  const [packed] = JSON.parse(run(`npm pack --json --pack-destination "${tempDir}"`, packageDir));
+  const packResult = JSON.parse(run(`npm pack --json --pack-destination "${tempDir}"`, packageDir));
+  const packedPackages = Array.isArray(packResult) ? packResult : Object.values(packResult);
+  assert.equal(packedPackages.length, 1);
+  const [packed] = packedPackages;
   assert.deepEqual(packed.files.map((file) => file.path).sort(), [...EXPECTED_FILES].sort());
 
   const installDir = path.join(tempDir, 'install');
