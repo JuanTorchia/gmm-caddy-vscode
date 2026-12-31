@@ -20,6 +20,7 @@ import {
 import { TextDocument } from 'vscode-languageserver-textdocument';
 import { getCatalog } from './catalog/catalog';
 import { ContextResolver } from './catalog/context';
+import { falsePositiveIssueUrl, provideFalsePositiveReports, REPORT_FALSE_POSITIVE_COMMAND } from './codeactions/falsePositiveReport';
 import { provideQuickFixes } from './codeactions/quickFixProvider';
 import { CertificateLoader } from './certificates/certificateLoader';
 import { provideCertificateLenses } from './codelens/certificateLens';
@@ -36,6 +37,9 @@ import { createPathResolver, uriToPath } from './navigation/pathResolver';
 import { DEFAULT_SETTINGS, parseServerSettings, ServerSettings } from './settings';
 import { provideSymbols } from './symbols/symbolsProvider';
 
+/** Replaced by scripts/build-server.cjs. */
+declare const EXTENSION_VERSION: string;
+
 const connection = createConnection(ProposedFeatures.all);
 const documents = new TextDocuments<TextDocument>(TextDocument);
 const documentState = new DocumentState();
@@ -44,6 +48,7 @@ const astCache = documentState.astCache;
 let settings: ServerSettings = DEFAULT_SETTINGS;
 let hasConfigurationCapability = false;
 let canRegisterConfigurationChanges = false;
+let canOpenBrowser = false;
 let workspaceRoots: readonly string[] = [];
 
 const pipeline = new DocumentPipeline(connection, documentState, () => ({ settings, workspaceRoots }));
@@ -51,6 +56,7 @@ const pipeline = new DocumentPipeline(connection, documentState, () => ({ settin
 connection.onInitialize((params: InitializeParams): InitializeResult => {
   hasConfigurationCapability = Boolean(params.capabilities.workspace?.configuration);
   canRegisterConfigurationChanges = Boolean(params.capabilities.workspace?.didChangeConfiguration?.dynamicRegistration);
+  canOpenBrowser = Boolean(params.capabilities.window?.showDocument?.support);
   workspaceRoots = (params.workspaceFolders ?? [])
     .map((folder) => uriToPath(folder.uri))
     .filter((root): root is string => root !== undefined);
@@ -67,6 +73,7 @@ connection.onInitialize((params: InitializeParams): InitializeResult => {
       foldingRangeProvider: true,
       codeLensProvider: { resolveProvider: false },
       codeActionProvider: { codeActionKinds: [CodeActionKind.QuickFix] },
+      ...(canOpenBrowser && { executeCommandProvider: { commands: [REPORT_FALSE_POSITIVE_COMMAND] } }),
     },
   };
 });
@@ -137,9 +144,16 @@ connection.onCodeLens((params): CodeLens[] => {
   return provideCertificateLenses(contexts, paths, paths && new CertificateLoader(paths, settings.lint.certificates));
 });
 
-connection.onCodeAction((params): CodeAction[] =>
-  provideQuickFixes(params.textDocument.uri, params.context.diagnostics)
-);
+connection.onCodeAction((params): CodeAction[] => [
+  ...provideQuickFixes(params.textDocument.uri, params.context.diagnostics),
+  ...(canOpenBrowser ? provideFalsePositiveReports(params.context.diagnostics) : []),
+]);
+
+connection.onExecuteCommand(async (params): Promise<void> => {
+  if (params.command !== REPORT_FALSE_POSITIVE_COMMAND) return;
+  const uri = falsePositiveIssueUrl(params.arguments?.[0], { extension: EXTENSION_VERSION, caddy: getCatalog().caddyVersion });
+  if (uri) await connection.window.showDocument({ uri, external: true });
+});
 
 connection.onDocumentFormatting((params): TextEdit[] => {
   const doc = documents.get(params.textDocument.uri);
