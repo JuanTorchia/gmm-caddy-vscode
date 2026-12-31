@@ -68,7 +68,7 @@ gh run list --workflow catalog-drift.yml --branch main --limit 1
 4. On the exact `main` commit to tag, run the pinned Caddy corpus check, confirm CI and CodeQL succeeded, trigger Catalog drift, and confirm both drift checks passed.
 5. Push the `vX.Y.Z` tag for that commit. Do not publish from a local machine.
 
-`publish.yml` publishes to the VS Code Marketplace with `vsce --azure-credential` using Microsoft Entra OIDC, then creates the GitHub release from that version's changelog section. `publish-openvsx.yml` publishes the tagged version to Open VSX with trusted publishing. `publish-npm.yml` publishes the language server to npm as `caddyfile-language-server`, with the same version as the extension, when the repository variable `NPM_PUBLISH` is `true`. The workflows rebuild, test, package, and inspect the extension before their publishing steps.
+`publish.yml` publishes to the VS Code Marketplace with `vsce --azure-credential` using Microsoft Entra OIDC, then creates the GitHub release from that version's changelog section. `publish-openvsx.yml` publishes the tagged version to Open VSX with trusted publishing. `publish-npm.yml` publishes the language server to npm as `caddyfile-language-server`, with the same version as the extension, when the repository variable `NPM_PUBLISH` is `true`. The GitHub Action (`action.yml`) installs the npm version in `package.json` at the tag it is used from, so a tag whose npm publish failed or was skipped has a broken Action. The workflows rebuild, test, package, and inspect the extension before their publishing steps.
 
 ## One-time setup before the first release
 

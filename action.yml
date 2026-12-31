@@ -1,0 +1,48 @@
+name: Caddyfile check
+description: Check Caddyfiles for errors, weak TLS settings and exposed credentials, without installing Caddy.
+author: Juan Torchia
+branding:
+  icon: check-circle
+  color: green
+
+inputs:
+  files:
+    description: Files to check, one per line. Wildcards are allowed.
+    default: Caddyfile
+  fail-on:
+    description: Lowest severity that fails the step, `error` or `warning`.
+    default: error
+  version:
+    description: Version of the caddyfile-language-server npm package. Defaults to the release the action was taken from.
+    default: ''
+
+runs:
+  using: composite
+  steps:
+    # Installed from the temporary directory, so an .npmrc in the checked repository has no effect.
+    - name: Install caddyfile-language-server
+      shell: bash
+      working-directory: ${{ runner.temp }}
+      env:
+        VERSION: ${{ inputs.version }}
+      run: |
+        version="${VERSION:-$(node -p 'require(process.env.GITHUB_ACTION_PATH + "/package.json").version')}"
+        mkdir -p caddyfile-check
+        npm install --prefix caddyfile-check --ignore-scripts --no-audit --no-fund "caddyfile-language-server@$version"
+
+    - name: Check Caddyfiles
+      shell: bash
+      env:
+        FILES: ${{ inputs.files }}
+        FAIL_ON: ${{ inputs.fail-on }}
+      run: |
+        # Splits on line breaks only and expands wildcards. Bash 3.2 on macOS has no globstar.
+        shopt -s globstar 2>/dev/null || true
+        IFS=$'\n'
+        files=($FILES)
+        echo "::add-matcher::$GITHUB_ACTION_PATH/.github/caddyfile-check-matcher.json"
+        status=0
+        node "$RUNNER_TEMP/caddyfile-check/node_modules/caddyfile-language-server/bin/caddyfile-language-server.js" \
+          check --fail-on "$FAIL_ON" -- "${files[@]}" || status=$?
+        echo "::remove-matcher owner=caddyfile-check::"
+        exit "$status"
