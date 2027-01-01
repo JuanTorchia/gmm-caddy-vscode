@@ -1,0 +1,15 @@
+(compressed) {
+	encode gzip
+}
+
+{
+	email admin@example.com
+}
+
+{
+	debug
+}
+
+example.com {
+	import compressed
+}

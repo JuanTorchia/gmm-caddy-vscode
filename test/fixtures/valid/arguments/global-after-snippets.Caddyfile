@@ -1,0 +1,17 @@
+(compressed) {
+	encode gzip
+}
+
+(logged) {
+	log
+}
+
+{
+	email admin@example.com
+}
+
+example.com {
+	import compressed
+	import logged
+	respond ok
+}

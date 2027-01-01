@@ -16,6 +16,15 @@ describe('structure', () => {
 
   it('requires the global options block to come first', () => {
     expect(lintCodes('example.com {\n}\n{\n\temail a@b.c\n}\n')).toEqual(['global-options-not-first']);
+    expect(lintCodes('&(r) {\n\trespond hi\n}\n{\n\temail a@b.c\n}\n')).toEqual(['global-options-not-first']);
+  });
+
+  it('accepts snippets before the global options block', () => {
+    const snippet = (name: string): string => `(${name}) {\n\tencode gzip\n}\n`;
+    const globals = '{\n\temail a@b.c\n}\n';
+    expect(lintCodes(`${snippet('a')}${snippet('b')}${globals}${site('\timport a')}`)).toEqual([]);
+    expect(lintCodes(`${snippet('a')}${site('\timport a')}${globals}`)).toEqual(['global-options-not-first']);
+    expect(lintCodes(`${snippet('a')}${globals}${globals}${site('\timport a')}`)).toEqual(['global-options-not-first']);
   });
 
   it('reports addresses that Caddy cannot parse', () => {
