@@ -14,6 +14,7 @@ out/**
 .cache/**
 scripts/**
 npm/**
+action.yml
 eslint.config.js
 tsconfig*.json
 jest.config.js

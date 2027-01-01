@@ -285,6 +285,49 @@ language-servers = ["caddyfile-language-server"]
 
 Zed cannot run this server today. It only starts language servers that are built in or registered by an extension, and settings alone cannot add one. The [Caddyfile extension](https://github.com/nusnewob/caddyfile-zed) in the Zed registry provides syntax highlighting and registers no language server.
 
+## Terminal and GitHub Actions
+
+The npm package also checks files without an editor, with the same rules and the default settings. It needs Node.js 22 or newer and does not need Caddy. It is available in releases after 0.5.0.
+
+```bash
+npx caddyfile-language-server check Caddyfile sites/*.caddy
+```
+
+```text
+Caddyfile:4:10: error: Matcher @api is not defined in this site. Define it with @api { … } in the same block or an enclosing one. [undefined-matcher]
+Caddyfile:9:10: warning: Unknown placeholder {http.request.hots}: Caddy replaces it with an empty value. See the placeholders of the HTTP app. [unknown-placeholder]
+3 files checked: 1 error, 1 warning, 0 notices
+```
+
+The exit code is 0 when there are no errors, 1 when there are, and 2 when a file cannot be read or the arguments are wrong. Add `--fail-on warning` to fail on warnings too; most TLS and security rules are warnings. The `caddy.*` settings are not read. `# gmm-lint-disable-next-line` comments work as in the editor.
+
+This workflow checks every pull request and marks the lines with problems. Replace `vX.Y.Z` with a [release](https://github.com/JuanTorchia/gmm-caddy-vscode/releases) after v0.5.0:
+
+```yaml
+name: Caddyfile
+on: pull_request
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: JuanTorchia/gmm-caddy-vscode@vX.Y.Z
+        with:
+          files: |
+            Caddyfile
+            sites/*.caddy
+```
+
+| Input | Default | Description |
+| --- | --- | --- |
+| `files` | `Caddyfile` | Files to check, one per line. Wildcards are allowed. |
+| `fail-on` | `error` | `error` or `warning`: the lowest severity that fails the step. |
+| `version` | The release in `uses` | Version of the npm package to run. |
+
 ## FAQ and troubleshooting
 
 **Why is a plugin directive reported as unknown?** Add the directive, option,

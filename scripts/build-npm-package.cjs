@@ -1,8 +1,8 @@
 #!/usr/bin/env node
 
-// Assembles the standalone npm package in out/npm from npm/ and the server bundle
-// that `npm run build:server` produced. The version is the extension's unless one
-// is passed as an argument.
+// Assembles the standalone npm package in out/npm from npm/ and the bundles that
+// `npm run build:server` and `npm run build:check` produced. The version is the
+// extension's unless one is passed as an argument.
 const { chmodSync, copyFileSync, cpSync, rmSync, writeFileSync } = require('node:fs');
 const path = require('node:path');
 
@@ -11,7 +11,9 @@ const outDir = path.join(repoRoot, 'out', 'npm');
 
 rmSync(outDir, { recursive: true, force: true });
 cpSync(path.join(repoRoot, 'npm'), outDir, { recursive: true });
-copyFileSync(path.join(repoRoot, 'server', 'out', 'server.js'), path.join(outDir, 'server.js'));
+for (const bundle of ['server.js', 'check.js']) {
+  copyFileSync(path.join(repoRoot, 'server', 'out', bundle), path.join(outDir, bundle));
+}
 copyFileSync(path.join(repoRoot, 'LICENSE'), path.join(outDir, 'LICENSE'));
 chmodSync(path.join(outDir, 'bin', 'caddyfile-language-server.js'), 0o755);
 

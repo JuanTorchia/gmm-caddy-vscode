@@ -56,6 +56,8 @@ Each documented syntax block becomes a tree: a block lists its subdirectives (`k
 
 `validation/suppression.ts` drops diagnostics silenced by `# gmm-lint-disable-next-line` and `# gmm-lint-disable-line` comments. Rules that have a safe fix put it in `Diagnostic.data`; `codeactions/quickFixProvider.ts` turns it into a quick fix.
 
+`check.ts` runs the same `validate()` over files named on the command line, for `caddyfile-language-server check`. It is a second bundle (`server/out/check.js`) that only the npm package ships. `action.yml` installs that package and runs the command; `.github/caddyfile-check-matcher.json` turns its output into annotations.
+
 ## Formatter
 
 `formatting/formatter.ts` re-tokenizes the file, gives each line the brace depth before its first token (one less when it starts with `}`) and rebuilds it as tabs, the line's tokens joined by one space, and its trailing comment. Lines inside heredocs and multi-line strings, and lines joined with `\`, are kept as written. The output always has the same lines, tokens and comments as the input, and matches `caddy fmt` on every corpus file whose `caddy fmt` output keeps the line count (`test/formatter/formatter.test.ts`).

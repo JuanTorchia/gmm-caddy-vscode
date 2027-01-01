@@ -1,7 +1,7 @@
 {
   "name": "caddyfile-language-server",
   "version": "0.0.0",
-  "description": "Caddyfile language server (LSP over stdio): diagnostics, completion, hover docs, formatting, navigation and TLS checks for Neovim, Helix and other editors.",
+  "description": "Caddyfile language server (LSP over stdio): diagnostics, completion, hover docs, formatting, navigation and TLS checks for Neovim, Helix and other editors. Also checks Caddyfiles from the terminal and CI.",
   "author": "Juan Torchia",
   "license": "MIT",
   "repository": {
@@ -31,6 +31,7 @@
   },
   "files": [
     "bin/",
+    "check.js",
     "server.js"
   ]
 }

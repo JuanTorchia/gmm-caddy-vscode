@@ -14,6 +14,8 @@ All notable changes to this extension are documented here. The format follows [K
   - `http://` sites on the HTTPS port and `https://` sites on the HTTP port.
 - Report `reverse_proxy localhost:8080/api`. Caddy accepts it, but answers 502 to every request. The message says where the path goes.
 - Warn about encodings, load balancing policies, log outputs and log formats that are not part of Caddy, such as `lb_policy roundrobin`. Names added by plugins can be listed in `caddy.validate.ignoredDirectives`.
+- Check Caddyfiles from the terminal with `caddyfile-language-server check <file>...`. It prints the same diagnostics as the editor and exits with 1 when there are errors, or warnings with `--fail-on warning`. It does not need Caddy.
+- Check Caddyfiles in GitHub Actions with `uses: JuanTorchia/gmm-caddy-vscode@<release>`, which runs that command and annotates the lines in the pull request.
 
 ## [0.5.0] - 2026-12-28
 
