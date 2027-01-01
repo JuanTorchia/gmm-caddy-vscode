@@ -1,0 +1,45 @@
+name: False positive
+description: A diagnostic is wrong for a Caddyfile that Caddy handles correctly.
+title: "False positive: "
+labels: ["bug", "needs-triage", "area:diagnostics"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **Report false positive** in the editor fills in the first three fields and nothing else. Do not include secrets, private keys, certificates, internal host names or full production configs.
+  - type: input
+    id: rule
+    attributes:
+      label: Rule
+      description: The code shown next to the message in the Problems panel.
+      placeholder: tls-weak-protocol
+    validations:
+      required: true
+  - type: input
+    id: extension-version
+    attributes:
+      label: Extension or language server version
+      placeholder: "0.5.0"
+    validations:
+      required: true
+  - type: input
+    id: caddy-version
+    attributes:
+      label: Caddy version the rules target
+      description: Prefilled with the release this version checks against. If you run another one, add it.
+      placeholder: v2.11.9
+  - type: textarea
+    id: config
+    attributes:
+      label: Minimal sanitized Caddyfile
+      render: caddyfile
+      description: Only the lines needed to get the diagnostic, with made-up names and addresses.
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Why the diagnostic is wrong
+      description: For example, the output of `caddy adapt` or a link to the Caddy docs.
+    validations:
+      required: true

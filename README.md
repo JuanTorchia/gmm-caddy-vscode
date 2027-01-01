@@ -305,14 +305,16 @@ and formatting use the bundled language server. The optional commands require a
 local Caddy binary; set `caddy.executable` in user settings and check the **Caddyfile**
 output channel.
 
-**How do I report a false positive?** Open the smallest sanitized Caddyfile that
-reproduces it, note the extension, VS Code, Caddy and operating-system versions, and
-use the [bug form](https://github.com/JuanTorchia/gmm-caddy-vscode/issues/new?template=bug_report.yml).
+**How do I report a false positive?** Open the quick fix menu on the diagnostic and
+choose **Report false positive**. It opens an issue form in the browser with the rule
+ID, the extension version and the Caddy version the rules target; nothing from your
+file is included. Add the smallest sanitized Caddyfile that reproduces it. For
+anything else, use the [bug form](https://github.com/JuanTorchia/gmm-caddy-vscode/issues/new?template=bug_report.yml).
 For setup help, use [Discussions](https://github.com/JuanTorchia/gmm-caddy-vscode/discussions/categories/q-a).
 
 ## Privacy
 
-No telemetry, no network access. The extension reads the Caddyfiles you open and the files they import or reference inside your workspace (outside it only if you opt in). Private keys are only checked against their certificate; their content is never shown or sent anywhere. The `caddy` binary only runs when you invoke one of the Caddy commands.
+No telemetry, no network access. **Report false positive** opens a GitHub page in your browser with the rule ID and two version numbers in the address, only when you choose it. The extension reads the Caddyfiles you open and the files they import or reference inside your workspace (outside it only if you opt in). Private keys are only checked against their certificate; their content is never shown or sent anywhere. The `caddy` binary only runs when you invoke one of the Caddy commands.
 
 ## Development
 

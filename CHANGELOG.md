@@ -6,6 +6,7 @@ All notable changes to this extension are documented here. The format follows [K
 
 ### Added
 
+- Report a wrong diagnostic from its quick fix menu. **Report false positive** opens a GitHub issue form in the browser with the rule ID, the extension version and the Caddy version the rules target, and nothing from your file. It comes after the existing quick fixes and is never the preferred one. It also works in other editors whose LSP client can open a browser (`window/showDocument`).
 - Report configurations that Caddy 2.11.9 rejects and that had no diagnostics:
   - upstreams of `reverse_proxy`, `php_fastcgi` and `forward_auth` with a path (`https://example.com/base`), mixed or unsupported schemes, a scheme that contradicts the port, or an invalid port;
   - more than one matcher in `handle`, `route` or `handle_path`, and invalid status codes in `handle_errors`;

@@ -103,6 +103,18 @@ suite('caddyfile extension', () => {
     assert.strictEqual(doc.lineAt(1).text, '\treverse_proxy app:8080 # keep');
   });
 
+  test('offers to report a false positive after the fix, with only the rule ID', async () => {
+    const doc = await untitled('secret.example.com {\n\treverse_proxi app:8080\n}\n');
+    const [diagnostic] = await waitFor(() => vscode.languages.getDiagnostics(doc.uri), (d) => d.length > 0);
+    const actions = await vscode.commands.executeCommand<vscode.CodeAction[]>('vscode.executeCodeActionProvider', doc.uri, diagnostic.range);
+    // VS Code appends its own actions (Fix, Explain, …) after the ones of the extension.
+    assert.deepStrictEqual(actions.slice(0, 2).map((action) => action.title), ['Replace with reverse_proxy', 'Report false positive (unknown-directive)']);
+    assert.deepStrictEqual(actions.filter((action) => action.isPreferred).map((action) => action.title), ['Replace with reverse_proxy']);
+    assert.strictEqual(actions[1].command?.command, 'caddy.reportFalsePositive');
+    assert.deepStrictEqual(actions[1].command?.arguments, ['unknown-directive']);
+    assert.ok((await vscode.commands.getCommands()).includes('caddy.reportFalsePositive'));
+  });
+
   test('completes, hovers, outlines and formats', async () => {
     const doc = await untitled('{\n\temail a@b.c\n}\n\nexample.com {\n\t\n\t@api path /api/*\n\treverse_proxy @api app:8080\n}\n');
     const completions = await waitFor(

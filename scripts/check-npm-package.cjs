@@ -1,7 +1,8 @@
 #!/usr/bin/env node
 
 // Packs out/npm, installs the tarball into an empty directory and talks LSP to the
-// installed command: initialize, diagnostics, hover, formatting, shutdown.
+// installed command: initialize, diagnostics, hover, formatting, false positive
+// report, shutdown.
 const assert = require('node:assert/strict');
 const { execSync, spawn } = require('node:child_process');
 const { mkdirSync, mkdtempSync, rmSync, writeFileSync } = require('node:fs');
@@ -44,6 +45,11 @@ async function exerciseServer(command, tempDir) {
   const uri = pathToFileURL(path.join(tempDir, 'Caddyfile')).href;
   const published = new Promise((resolve) => connection.onNotification('textDocument/publishDiagnostics', resolve));
   connection.onRequest('workspace/configuration', ({ items }) => items.map(() => null));
+  const opened = [];
+  connection.onRequest('window/showDocument', (params) => {
+    opened.push(params);
+    return { success: true };
+  });
   connection.listen();
 
   // Like Neovim and Helix: configuration requests, but no dynamic registration.
@@ -51,7 +57,10 @@ async function exerciseServer(command, tempDir) {
     processId: process.pid,
     rootUri: pathToFileURL(tempDir).href,
     workspaceFolders: [{ uri: pathToFileURL(tempDir).href, name: 'sample' }],
-    capabilities: { workspace: { configuration: true, didChangeConfiguration: { dynamicRegistration: false } } },
+    capabilities: {
+      workspace: { configuration: true, didChangeConfiguration: { dynamicRegistration: false } },
+      window: { showDocument: { support: true } },
+    },
   });
   assert.equal(capabilities.hoverProvider, true);
   await connection.sendNotification('initialized', {});
@@ -77,6 +86,24 @@ async function exerciseServer(command, tempDir) {
     options: { tabSize: 4, insertSpaces: false },
   });
   assert.ok(edits.length > 0);
+
+  const actions = await connection.sendRequest('textDocument/codeAction', {
+    textDocument: { uri },
+    range: diagnostics[0].range,
+    context: { diagnostics },
+  });
+  const report = actions.find((action) => action.command?.arguments[0] === 'unknown-directive');
+  await connection.sendRequest('workspace/executeCommand', report.command);
+  assert.equal(opened.length, 1);
+  assert.equal(opened[0].external, true);
+  const issue = new URL(opened[0].uri);
+  assert.equal(issue.origin + issue.pathname, 'https://github.com/JuanTorchia/gmm-caddy-vscode/issues/new');
+  assert.deepEqual(Object.fromEntries(issue.searchParams), {
+    template: 'false_positive.yml',
+    rule: 'unknown-directive',
+    'extension-version': require('../package.json').version,
+    'caddy-version': require('../server/src/data/caddy.json').source.caddy,
+  });
 
   await connection.sendRequest('shutdown');
   await connection.sendNotification('exit');

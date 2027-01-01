@@ -54,7 +54,7 @@ Each documented syntax block becomes a tree: a block lists its subdirectives (`k
 | Security lint (`sec-*`, see [security-lint.md](security-lint.md)) | `validation/rules/securityRule.ts` |
 | Certificate contents (`cert-*`, see [certificates.md](certificates.md)) | `validation/rules/certificateRule.ts`, `certificates/` |
 
-`validation/suppression.ts` drops diagnostics silenced by `# gmm-lint-disable-next-line` and `# gmm-lint-disable-line` comments. Rules that have a safe fix put it in `Diagnostic.data`; `codeactions/quickFixProvider.ts` turns it into a quick fix.
+`validation/suppression.ts` drops diagnostics silenced by `# gmm-lint-disable-next-line` and `# gmm-lint-disable-line` comments. Rules that have a safe fix put it in `Diagnostic.data`; `codeactions/quickFixProvider.ts` turns it into a quick fix. `codeactions/falsePositiveReport.ts` adds **Report false positive** after those, only for clients that support `window/showDocument`: the command carries the rule ID, and the server asks the client to open the prefilled issue form.
 
 ## Formatter
 
