@@ -73,7 +73,7 @@ Every feature has a small project you can open locally in [`examples/`](examples
 | Check | Severity | Example |
 | --- | --- | --- |
 | Unbalanced braces, unterminated strings, broken heredocs | Error | `example.com {` never closed, `<<END!` |
-| Global options block not first | Error | A `{ … }` block after a site |
+| Global options block not first | Error | A `{ … }` block after a site or named route. Snippets may come before it |
 | Site addresses Caddy cannot parse | Error | `example.com{`, `a.com,b.com`, a directive used as an address, a second site without braces, `http://example.com:443` |
 | Blocks on one line | Error | `handle /x { respond ok }`, `handle /x {}`, a `}` on the line of a site's last directive |
 | Upstream addresses | Error | `https://api.example.com/v1`, `http://a https://b`, `ws://app`, `app:80;`, and `localhost:8080/api`, which Caddy accepts and then answers with 502 |

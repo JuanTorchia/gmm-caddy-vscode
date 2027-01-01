@@ -7,7 +7,7 @@ import { Codes, diagnostic, Rule } from './shared';
 
 /**
  * Braces, quotes and heredocs, then the top-level layout Caddy requires: the global
- * options block first, site addresses that parse, and no site, snippet or named
+ * options block before any site or named route, site addresses that parse, and no site, snippet or named
  * route defined twice.
  */
 export const structureRule: Rule = ({ document, contexts, catalog }) => {
@@ -25,7 +25,7 @@ export const structureRule: Rule = ({ document, contexts, catalog }) => {
       case 'global-options':
         if (seenBlock) {
           diagnostics.push(
-            diagnostic(statement.block!.open.range, 'The global options block (a block without a site address) must be the first block of the Caddyfile.', Codes.globalOptionsNotFirst)
+            diagnostic(statement.block!.open.range, 'The global options block (a block without a site address) must be the first block of the Caddyfile. Only snippets may come before it.', Codes.globalOptionsNotFirst)
           );
         }
         break;
@@ -44,7 +44,8 @@ export const structureRule: Rule = ({ document, contexts, catalog }) => {
         }
         break;
     }
-    if (statement.block && role.kind !== 'import') seenBlock = true;
+    // Caddy takes snippets out of the file before it looks for the global options.
+    if (statement.block && role.kind !== 'import' && role.kind !== 'snippet') seenBlock = true;
   }
   return diagnostics;
 };
